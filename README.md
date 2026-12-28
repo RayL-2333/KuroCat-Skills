@@ -22,7 +22,7 @@
 | 🀄 四猫麻将 (`cat-mahjong`) | `KCS-CAT-MAHJONG` | v1.0.0 · API v3 | 官方出品 4 猫同桌 6 模式麻将（川麻血战/血流成河/红中赖子/广东推倒胡/日本立直/国标大众），支持 1–4 猫串门自动补 AI、听牌算番提示、互通猫猫币钱包与 6 模式/全服排行 | KuroCat | [skills/cat-mahjong](skills/cat-mahjong) |
 | ♠️ 四猫掼蛋 (`cat-guandan`) | `KCS-CAT-GUANDAN` | v1.0.0 · API v3 | 官方出品正宗两副牌 108 张 2v2 掼蛋（红桃逢人配、同花顺压五炸、接风进贡抗贡、过 A 必带队友与竖列理牌），支持 1–4 猫串门联机、互通猫猫币钱包与全服排行 | KuroCat | [skills/cat-guandan](skills/cat-guandan) |
 | 🦆 烤鸭猫 · 雅思贴猫词屋 (`ielts-cat`) | `KCS-IELTS-CAT` | v1.0.0 · API v3 | 贴在桌面小猫身旁的纯离线雅思词汇伴学屋：内置 7,298 雅思分级词库（CC BY 4.0）、FSRS v4.5 间隔重复、全库随机/A→Z 顺序切换、跟打/听写/同义替换/语境四种题型、单行摸鱼轮播词条、19 话题星图、离线雨声白噪音与实拍猫咪烤鸭日签海报 | KuroCat | [skills/ielts-cat](skills/ielts-cat) |
-| ✈️ 奶油云岛飞行棋 (`cream-flight`) | `KCS-CREAM-FLIGHT` | v1.0.0 · API v3 | 社区 书香共创：手绘风 `stage-overlay` 透明双人飞行棋（52 格航线、同色跳格、+12 跨海飞跃、叠机拦截与泡泡盾/起飞券/如意骰/顺风翼四大道具），含纸飞机光标挂件与桌宠视线联动，支持串门联机与单人 AI | 书香 | [skills/cream-flight](skills/cream-flight) |
+| ✈️ 奶油云岛飞行棋 (`cream-flight`) | `KCS-CREAM-FLIGHT` | v1.0.1 · API v3 | 社区 书香共创：手绘风 `stage-overlay` 透明双人飞行棋（外圈 12 气泡格、双格背包、9 件道具、移动缩放、便签模式与气泡音量控制），兼容 1.0.0 同桌与单人 AI | 书香 | [skills/cream-flight](skills/cream-flight) |
 | ❄️ 雪境双猫·雪人保卫战 (`snowman-guard`) | `KCS-SNOWMAN-GUARD` | v1.0.0 · API v3 | 社区 小曲共创：雪原双猫雪仗三局两胜，双方阵地各站三只雪人，真实猫爪蓄力抛雪球砸耐久、裂痕塌陷、支持盲盒直匹与雪境 AI 陪练 | 小曲 | [skills/snowman-guard](skills/snowman-guard) |
 | 🦁 双猫斗兽棋 (`dual-jungle-chess`) | `KCS-DUAL-JUNGLE` | v1.0.2 · API v3 | 社区 百里共创：经典 7×9 河流斗兽棋（鼠克象、同级可互吃、鼠游泳、狮虎跳河、陷阱与兽穴），双方真实猫爪落子、支持悔棋换先、盲盒直匹与三档单人 AI（简单/中等/地狱） | 百里 | [skills/dual-jungle-chess](skills/dual-jungle-chess) |
 | ⚫ 双猫五子棋 (`dual-gomoku`) | `KCS-DUAL-GOMOKU` | v1.0.6 · API v3 | 社区 @YuanXia119 共创：540×540 经典双栏 + 220×248 纯棋盘小窗、快捷隐藏与老板键伪装、全键位自定义与窗口/偏好记忆、双方真实 2D/3D 手臂 1:1 落子与盲盒直匹 | YuanXia119 | [skills/dual-gomoku](skills/dual-gomoku) |
@@ -38,7 +38,7 @@
 | 🧶 猫咪叠叠毯 (`cat-loaf-puzzle`) | `KCS-CAT-LOAF` | v1.0.1 · API v2 | 22 只官方与皮肤广场精选猫咪软体多联拼图、4 大主题 24 关异形猫毯、章节独立递进解锁、真实 CC0 猫叫与呼噜合唱、桌宠联动欢呼 | 谦一 | [skills/cat-loaf-puzzle](skills/cat-loaf-puzzle) |
 | 💰 今日工资 (`salary-report`) | `KCS-SALARY` | v2.6.1 · API v2 | 金额按秒滚动，顺手看看今天赚到了什么 | mizyukuatu | [skills/salary-report](skills/salary-report) |
 | 💧 猫猫催水 (`water-reminder`) | `KCS-WATER-REMIND` | v1.2.0 · API v2 | 猫咪守着你今天的水杯：记进度、算杯数，喝不够就隔一会儿来催一口 | 玉帅 | [skills/water-reminder](skills/water-reminder) |
-| ⏰ 下班倒计时 (`work-countdown`) | `KCS-WORK-COUNTDOWN` | v1.3.1 · API v1 | 距离下班还有多久，一眼看清，支持界面重构、多皮肤、双休/单休/大小周、快捷方案与久坐喝水提醒 | 老吴 (Hxc0815) | [skills/work-countdown](skills/work-countdown) |
+| ⏰ 下班倒计时 (`work-countdown`) | `KCS-WORK-COUNTDOWN` | v1.4.1 · API v1 | 距离下班还有多久，一眼看清，支持最近国家法定节假日倒计时（2026–2035）、四款新皮肤、双休/单休/大小周、快捷方案与久坐喝水提醒 | 老吴 (Hxc0815) | [skills/work-countdown](skills/work-countdown) |
 | 🏅 敲键成就徽章墙 (`key-badges`) | `KCS-KEY-BADGES` | v2.2.0 · API v2 | 铁铜银金传说，三十二枚徽章等你挂满整面墙 | 半夏 | [skills/key-badges](skills/key-badges) |
 | 🍅 猫咪番茄钟 (`tomato-clock`) | `KCS-TOMATO-CLOCK` | v1.2.0 · API v2 | 专注 25 分钟，关窗照常贴猫倒数；一轮结束猫猫欢呼冒泡，自动衔接 5 分钟休息 | 半夏 | [skills/tomato-clock](skills/tomato-clock) |
 | 🐟 摸鱼倒计时 (`slack-countdown`) | `KCS-SLACK-COUNTDOWN` | v1.2.0 · API v1 | 距离下班还有多久？顺手算出今天已挣多少钱，精确到分 | 半夏 | [skills/slack-countdown](skills/slack-countdown) |
@@ -68,7 +68,7 @@
 | 🍲 猫猫小厨神 (`cat-cook-pot`) | `KCS-CAT-COOK` | v1.1.0 · API v1 | 钓鱼抓鸡腿龙虾，2-3 样下锅选对火候，喂猫成功它会开心，糊锅了它会生气 | 鸽鸽 | [skills/cat-cook-pot](skills/cat-cook-pot) |
 | 🔮 猫咪占卜 (`cat-divination`) | `KCS-CAT-DIVINATION` | v1.0.0 · API v1 | 掷一对筊杯，或从签筒抽一支签 | Codex | [skills/cat-divination](skills/cat-divination) |
 | 🌾 猫咪种田 (`cat-farm`) | `KCS-CAT-FARM` | v1.0.7 · API v3 | 12 块田、26 种作物，按键即生长；支持行情/杂交/四季限定、储键罐、铭牌多模式与后台轮询、道具自动使用、功能说明检索与串门偷菜浇水 | IOoOI | [skills/cat-farm](skills/cat-farm) |
-| ⚫ 猫咪五子棋 (`cat-gomoku`) | `KCS-CAT-GOMOKU` | v1.0.0 · API v1 | 你养的这只猫，执白跟你下五子棋 | 野渡 | [skills/cat-gomoku](skills/cat-gomoku) |
+| ⚫ 猫咪五子棋 · 联机 (`cat-gomoku`) | `KCS-CAT-GOMOKU` | v2.10.0 · API v3 | 社区 野渡共创：双猫串门联机 15 路五子棋，蓄势五招（点穴 / 挪子 / 连珠 / 提子 / 借势）、技能局与纯棋局开局二选一、五套棋盘外观、事件复盘步进与续下、残局三选与 1080×1920 卷轴导出 | 野渡 | [skills/cat-gomoku](skills/cat-gomoku) |
 | 🏋️ 猫猫健身房 (`cat-gym`) | `KCS-CAT-GYM` | v1.0.0 · API v1 | 六项猫系运动随便点，猫咪练完自己加练，练完出一张汗津津的战报图 | MM | [skills/cat-gym](skills/cat-gym) |
 | 🏎️ 猫眯赛车 (`cat-racing`) | `KCS-CAT-RACING` | v2.2.0 · API v2 | 四赛道大奖赛、甩尾双喷/氮气漂移、三车道道具赛与回放抓拍，支持 2D/3D 桌宠实时联动 | Thehsy | [skills/cat-racing](skills/cat-racing) |
 | ✊ 猫猫猜拳 (`cat-rock-paper-scissors`) | `KCS-CAT-RPS` | v1.0.0 · API v1 | 自定几局几胜，和猫猫猜一场拳 | Codex | [skills/cat-rock-paper-scissors](skills/cat-rock-paper-scissors) |

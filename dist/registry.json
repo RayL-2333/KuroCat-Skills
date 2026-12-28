@@ -1147,82 +1147,84 @@
       "schemaVersion": 1,
       "id": "cat-gomoku",
       "code": "KCS-CAT-GOMOKU",
-      "version": "1.0.0",
-      "apiVersion": 1,
-      "minClientVersion": "5.2.3",
+      "version": "2.10.0",
+      "apiVersion": 3,
+      "minClientVersion": "5.2.7",
       "author": "野渡",
       "license": "MIT",
       "official": false,
       "featured": false,
-      "category": "companion",
+      "category": "coop",
       "platforms": [
         "windows",
         "macos",
         "linux"
       ],
-      "offlineOnly": true,
+      "offlineOnly": false,
       "permissions": [
-        "pet.snapshot",
+        "visit.coop",
         "pet.meta",
+        "pet.snapshot",
         "storage.local",
         "image.export"
       ],
       "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-gomoku",
       "window": {
+        "mode": "panel",
         "width": 560,
-        "height": 780,
+        "height": 800,
         "resizable": true,
-        "minWidth": 440,
-        "minHeight": 640
+        "minWidth": 460,
+        "minHeight": 680
       },
       "name": {
-        "zh-CN": "猫咪五子棋",
-        "zh-TW": "貓咪五子棋",
-        "en-US": "Cat Gomoku",
-        "ja-JP": "ねこ五目並べ",
-        "ko-KR": "고양이 오목",
-        "es-ES": "Gomoku Felino",
-        "pt-BR": "Gomoku do Gato",
-        "ru-RU": "Кошачье гомоку",
-        "de-DE": "Katzen-Gomoku"
+        "zh-CN": "猫咪五子棋 · 联机",
+        "zh-TW": "貓咪五子棋 · 聯機",
+        "en-US": "Cat Gomoku · Co-op",
+        "ja-JP": "ねこ五目並べ・対戦",
+        "ko-KR": "고양이 오목 · 대전",
+        "es-ES": "Gomoku Felino · Duelo",
+        "pt-BR": "Gomoku do Gato · Duelo",
+        "ru-RU": "Кошачье гомоку · Дуэль",
+        "de-DE": "Katzen-Gomoku · Duell"
       },
       "tagline": {
-        "zh-CN": "你养的这只猫，执白跟你下五子棋",
-        "zh-TW": "你養的這隻貓，執白跟你下五子棋",
-        "en-US": "The cat you actually own takes white and plays you",
-        "ja-JP": "飼っている猫が白を持って相手をしてくれます",
-        "ko-KR": "키우는 고양이가 백을 잡고 둡니다",
-        "es-ES": "Tu propio gato juega con blancas contra ti",
-        "pt-BR": "O seu gato joga de brancas contra você",
-        "ru-RU": "Ваш кот играет белыми против вас",
-        "de-DE": "Deine eigene Katze spielt mit Weiß gegen dich"
+        "zh-CN": "在串门房间邀对面的猫下 15 路五子棋，贴身落子涨势，点穴、挪子、连珠、提子、借势五招来回拆招，五连者胜",
+        "zh-TW": "在串門房間裡邀對面的貓下一盤 15 路五子棋，房主執黑先手、客貓執白，五連成線者勝",
+        "en-US": "Invite the visiting cat to a 15x15 gomoku in your room: the host takes black and moves first, five in a row wins",
+        "ja-JP": "串門ルームで向かいの猫を 15 路五目並べに誘う。ホストが黒で先手、五連で勝ち",
+        "ko-KR": "방문 방에서 맞은편 고양이와 15줄 오목 한 판. 방장이 흑으로 선수, 오목 완성 승리",
+        "es-ES": "Invita al gato de la sala a un gomoku 15x15: el anfitrión lleva negras y mueve primero, gana quien logre cinco en línea",
+        "pt-BR": "Convide o gato da sala para um gomoku 15x15: o anfitrião joga de pretas e começa, cinco em linha vence",
+        "ru-RU": "Пригласите кота из комнаты на гомоку 15x15: хозяин играет чёрными и ходит первым, пять в ряд — победа",
+        "de-DE": "Fordere die Katze im Besuchsraum zu 15x15-Gomoku: der Host spielt Schwarz und beginnt, fünf in einer Reihe gewinnt"
       },
       "description": {
-        "zh-CN": "15 路五子棋，你执黑先手，对面就是你在养的那只猫。三档难度：陪玩会给机会，认真会读你的双三，不让棋会算你下一手。猫会边下边说话，赢了夸你、输了嘴硬。今日胜负与连胜记在技能隔离存储里，跨天归零。下完一盘可导出 960×1280 战报 PNG，含猫咪实拍、胜负、总手数、今日战绩与整盘棋谱缩略图。全部在技能卡片内完成，不弹窗、不跳转、零网络请求，不读取任何按键内容。",
-        "zh-TW": "15 路五子棋，你執黑先手，對面就是你正在養的那隻貓。三檔難度：陪玩會給機會，認真會讀你的雙三，不讓棋會算你下一手。貓會邊下邊說話，贏了誇你、輸了嘴硬。今日勝負與連勝記在技能隔離儲存裡，跨天歸零。下完一盤可匯出 960×1280 戰報 PNG，含貓咪實拍、勝負、總手數、今日戰績與整盤棋譜縮圖。全部在技能卡片內完成，不彈窗、不跳轉、零網路請求，不讀取任何按鍵內容。",
-        "en-US": "A 15x15 gomoku board where you take black and the opponent is your own cat. Three levels: Playful gives you room, Serious reads your double threats, No Mercy calculates your next move. Your cat talks while it plays, gloats when it wins and gets defensive when it loses. Today's wins, losses and streak persist in the skill's isolated storage and reset each day. After each game you can export a 960x1280 report PNG with your cat's live snapshot, the result, move count, daily record and a thumbnail of the finished board. Everything stays inside the skill card: no popups, no navigation, zero network requests and no keystroke reading.",
-        "ja-JP": "15路の五目並べ。あなたが黒を持ち、相手は飼っている猫です。難易度は3段階——「遊び」は手を緩め、「本気」はあなたの連続三を読み、「手加減なし」は次の一手まで計算します。猫は打ちながら話し、勝てば褒め、負ければ言い訳します。今日の勝敗と連勝はスキルの隔離ストレージに保存され、日付が変わるとリセット。一局終了後は猫の実写・勝敗・総手数・今日の戦績・盤面サムネイル入りの960×1280戦報PNGを書き出せます。すべてスキルカード内で完結し、ポップアップも画面遷移もなく、通信ゼロ、入力内容は読みません。",
-        "ko-KR": "15줄 오목. 당신이 흑을 잡고, 상대는 키우는 고양이입니다. 난이도 3단계 — '같이 놀기'는 봐주고, '진지하게'는 당신의 연속 삼을 읽고, '안 봐주기'는 다음 수까지 계산합니다. 고양이는 두면서 말을 걸고, 이기면 칭찬하고 지면 변명합니다. 오늘의 승패와 연승은 격리 저장소에 보관되고 날짜가 바뀌면 초기화됩니다. 한 판이 끝나면 고양이 스냅샷, 승패, 총 수, 오늘 전적, 판면 썸네일이 담긴 960×1280 전적 PNG를 내보낼 수 있습니다. 모든 동작은 스킬 카드 안에서 끝나며 팝업도 화면 이동도 없고, 네트워크 요청 없이 입력 내용도 읽지 않습니다.",
-        "es-ES": "Un gomoku de 15x15 donde tú llevas negras y el rival es tu propio gato. Tres niveles: Jugar da ventaja, En serio lee tus dobles amenazas, Sin piedad calcula tu siguiente jugada. El gato habla mientras juega, te felicita si ganas y se justifica si pierde. Las victorias, derrotas y la racha del día se guardan en el almacenamiento aislado y se reinician cada día. Al terminar puedes exportar un PNG de 960x1280 con la foto del gato, el resultado, el número de jugadas, el récord diario y una miniatura del tablero final. Todo ocurre dentro de la tarjeta del skill: sin ventanas emergentes, sin navegación, sin red y sin leer lo que escribes.",
-        "pt-BR": "Um gomoku 15x15 em que você joga de pretas e o adversário é o seu próprio gato. Três níveis: Brincadeira dá espaço, Sério lê suas ameaças duplas, Sem piedade calcula sua próxima jogada. O gato conversa enquanto joga, elogia quando você ganha e se justifica quando perde. Vitórias, derrotas e sequência do dia ficam no armazenamento isolado e zeram a cada dia. Ao terminar você exporta um PNG 960x1280 com o snapshot do gato, o resultado, o total de jogadas, o recorde diário e uma miniatura do tabuleiro final. Tudo dentro do cartão do skill: sem pop-ups, sem navegação, sem rede e sem ler o que você digita.",
-        "ru-RU": "Гомоку на поле 15x15: вы играете чёрными, а соперник — ваш собственный кот. Три уровня: «Поиграем» даёт фору, «Серьёзно» читает ваши двойные угрозы, «Без пощады» просчитывает следующий ход. Кот комментирует партию, хвалит за победу и оправдывается за поражение. Победы, поражения и серия дня хранятся в изолированном хранилище и сбрасываются ежедневно. После партии можно выгрузить PNG 960x1280 со снимком кота, результатом, числом ходов, дневным счётом и миниатюрой финальной доски. Всё внутри карточки навыка: без окон, без переходов, без сети и без чтения ввода.",
-        "de-DE": "Ein 15x15-Gomoku: du spielst Schwarz, dein Gegner ist deine eigene Katze. Drei Stufen: „Zum Spielen“ lässt dir Luft, „Ernst“ liest deine Doppeldrohungen, „Ohne Gnade“ berechnet deinen nächsten Zug. Die Katze redet mit, lobt dich beim Sieg und rechtfertigt sich bei Niederlage. Siege, Niederlagen und die Serie des Tages liegen im isolierten Speicher und werden täglich zurückgesetzt. Nach jeder Partie lässt sich ein 960x1280-Bericht als PNG exportieren — mit Katzenfoto, Ergebnis, Zügen, Tagesbilanz und Miniatur des Endbretts. Alles bleibt in der Skill-Karte: keine Pop-ups, kein Seitenwechsel, kein Netzwerk und kein Mitlesen von Eingaben."
+        "zh-CN": "两只猫在串门房间里联机下 15 路五子棋：点「邀战」把邀请递给对面的猫，对面点「应战」就开局，房主执黑先手、客猫执白，每局重开自动交换执子。落子与技能只传坐标枚举（gm_move / gm_skill / gm_rule / gm_new / gm_res / gm_emo / gm_restart / gm_exit），未知消息直接丢弃，不写对方存储；好友房内置单条 60 字纯文本聊天（不解析链接与 HTML，陌生人房自动禁用自由文本）。棋盘、判胜、五连线高亮全部本地计算；没进房间时自动落到单人练手，本机猫执白，三档难度照旧。技能局每落一子攒 1 点「势」（贴身落子 +2，上限 6，白方开局补 1 势），五招包括点穴（2 势封点）、挪子（3 势移一格）、连珠（4 势连落两子）、提子（6 势提走对面一子并补对面 2 势）与借势（6 势直接占据被点之格，不再返势）；进房与重开先由开局规则面板商定技能局或纯棋局。支持木纹/青瓷/墨玉/宣纸/牌桌五套外观、三档大小与三档透明度；终局支持按完整事件日志双向步进复盘、「从这手续下」练习局、残局三选（八手连五，不计战绩）、960×1280 战报 PNG（含势曲线）与 1080×1920 棋谱卷轴导出。单人局和棋或败局下一局带 1 点势进盘；技能局活三时棋盘边缘浮现将杀墨线。",
+        "zh-TW": "兩隻貓在串門房間裡聯機下 15 路五子棋：點「邀戰」把邀請遞給對面的貓，對面點「應戰」就開局，房主執黑先手、客貓執白，每局重開自動交換執子。落子與技能只傳座標枚舉，好友房內建 60 字純文字聊天（不解析連結與 HTML，陌生人房停用自由文字），不寫對方儲存。棋盤、判勝與五連線高亮全部本機計算；未進房間時自動進入單人練手。支援蓄勢五招（點穴／挪子／連珠／提子補 2 勢／借勢）、五套棋盤外觀、事件日誌步進復盤、從這手續下、殘局三選、960×1280 戰報 PNG 與 1080×1920 棋譜卷軸匯出。",
+        "en-US": "Two visiting cats play 15x15 gomoku over the room channel: invite and accept to start, host plays black first while guest plays white, and rematches swap colours automatically. Moves and skills travel as validated coordinate enums (unknown messages are dropped, peer storage is never touched), with optional 60-character plain-text chat in friend rooms (escaped via textContent; disabled in stranger rooms). Outside a room it falls back to solo practice against your own cat at three difficulty levels. In Skill mode each stone earns 1 momentum (+2 adjacent to the opponent's last stone, cap 6; white starts with 1) for five skills: Seal (2), Shift (3), Chain (4), Lift (6, refunds 2 momentum to opponent), and Borrow (6, claims a sealed point). Includes a pre-game Skill/Plain rule agreement panel, five board palettes (wood, celadon, ink, paper, green felt), three sizes and opacity levels, full event-log replay (step forward/back/auto), Resume Practice and 3-pick 8-move Endgame Drills (unscored), plus 960x1280 report PNG (with momentum curve) and 1080x1920 scroll export.",
+        "ja-JP": "訪問ルームで二匹の猫が 15 路五目並べを対戦します。ホストが黒で先手、ゲストが白、再戦ごとに先手後手を交代。着手とスキルは座標列挙のみで同期し、フレンド部屋では 60 文字以内のプレーンテキストチャットに対応（見知らぬ部屋では無効）。ルーム外では本機の猫との三段階ソロ練習に切り替わります。蓄勢と五つの技（点穴・移動・連珠・抜き・借勢）、五種の盤面テーマ、イベントログ再生・途中再開・詰碁三択、960×1280 戦報 PNG と 1080×1920 棋譜巻物書き出しに対応。",
+        "ko-KR": "방문 방에서 두 고양이가 15줄 오목을 둡니다. 방장이 흑 선수, 손님이 백으로 시작하며 재대국마다 색이 바뀝니다. 착수와 스킬은 좌표 열거로 동기화되며, 친구 방에서는 60자 이내 일반 텍스트 채팅을 지원합니다(낯선 방에서는 비활성화). 방 밖에서는 내 고양이와 3단계 솔로 연습이 가능합니다. 세력 축적과 5가지 스킬(봉점·이동·연주·들어내기·차세), 5종 바둑판 테마, 이벤트 로그 복기·이어두기·사활 3선, 960×1280 전적 PNG 및 1080×1920 기보 두루마리 내보내기를 지원합니다.",
+        "es-ES": "Dos gatos juegan al gomoku 15x15 por el canal de visita: el anfitrión lleva negras primero y las revanchas intercambian colores. Jugadas y habilidades viajan como enumeraciones de coordenadas; en salas de amigos incluye chat de texto plano de hasta 60 caracteres (desactivado en salas con desconocidos). Fuera de sala ofrece práctica individual en tres niveles. Incluye modo con 5 habilidades de impulso, 5 temas de tablero, repetición paso a paso, reanudación de práctica, 3 ejercicios de final en 8 movimientos y exportación de reporte 960x1280 y pergamino 1080x1920.",
+        "pt-BR": "Dois gatos jogam gomoku 15x15 pelo canal de visita: o anfitrião começa de pretas e as revanches trocam as cores. Jogadas e habilidades usam enumerações de coordenadas; em salas de amigos há chat em texto simples de até 60 caracteres (desativado com desconhecidos). Fora da sala há prática solo em três níveis. Inclui modo de 5 habilidades de ímpeto, 5 temas de tabuleiro, replay passo a passo, continuação de treino, 3 desafios de final em 8 lances e exportação de relatório 960x1280 e pergaminho 1080x1920.",
+        "ru-RU": "Два кота играют в гомоку 15x15 по каналу визита: хозяин начинает чёрными, в реванше цвета меняются. Ходы и навыки передаются как перечисления координат; в дружеских комнатах доступен текстовый чат до 60 символов (отключён для незнакомцев). Вне комнаты доступна одиночная практика на трёх уровнях. Включает 5 навыков импульса, 5 тем доски, пошаговый повтор, продолжение в тренировочном режиме, 3 эндшпиль-задачи и экспорт отчёта 960x1280 и свитка 1080x1920.",
+        "de-DE": "Zwei Katzen spielen 15x15-Gomoku über den Besuchskanal: Der Host beginnt mit Schwarz, im Rematch wird gewechselt. Züge und Skills werden als Koordinaten-Enums gesendet; in Freundesräumen gibt es optionalen 60-Zeichen-Klartextchat (bei Fremden deaktiviert). Ohne Raum läuft der Solo-Modus gegen die eigene Katze in drei Stufen. Mit 5 Impuls-Skills, 5 Brett-Themes, Schritt-für-Schritt-Replay, Übungs-Fortsetzung, 3 Endspiel-Aufgaben sowie 960x1280-Bericht und 1080x1920-Schriftrollen-Export."
       },
       "privacyNote": {
-        "zh-CN": "100% 本地离线：不联网、不记录按键内容，只在隔离存储里保存今天的胜负与连胜。",
-        "zh-TW": "100% 本機離線：不連網、不記錄按鍵內容，只在隔離儲存裡保存今天的勝負與連勝。",
-        "en-US": "100% local and offline: no network, never logs keystrokes, only today's results and streak in isolated storage.",
-        "ja-JP": "完全ローカル・オフライン：通信なし、入力の記録なし。今日の勝敗と連勝のみを隔離ストレージに保存します。",
-        "ko-KR": "100% 로컬 오프라인: 네트워크 없음, 입력 내용 기록 없음. 오늘의 승패와 연승만 격리 저장소에 보관합니다.",
-        "es-ES": "100% local y sin conexión: sin red, sin registrar pulsaciones, solo los resultados y la racha de hoy en almacenamiento aislado.",
-        "pt-BR": "100% local e offline: sem rede, sem registrar o que você digita, apenas resultados e sequência de hoje em armazenamento isolado.",
-        "ru-RU": "100% локально и офлайн: без сети и без записи ввода, только результаты и серия дня в изолированном хранилище.",
-        "de-DE": "100% lokal & offline: kein Netzwerk, keine Eingabeaufzeichnung, nur Ergebnisse und Serie des Tages im isolierten Speicher."
+        "zh-CN": "联机只传招式坐标枚举与好友房纯文本聊天（单条 60 字，不做链接预览、不解析标记，陌生人房禁用），不发附件不读对方存储；素材与判胜全部本地，今日胜负只存在技能隔离存储。",
+        "zh-TW": "聯機只傳座標枚舉與好友房 60 字純文字聊天（不做連結預覽、不解析標記，陌生人房停用），不讀對方儲存；素材與判勝全部本機，今日勝負只存在技能隔離儲存。",
+        "en-US": "Co-op sends only validated move/skill coordinate enums plus optional 60-character plain-text chat in friend rooms (no link previews, no markup parsing; disabled in stranger rooms), with no attachments or peer storage access. Art and win detection stay local; today's record lives in isolated storage.",
+        "ja-JP": "対戦では座標列挙とフレンド部屋限定の 60 文字プレーンテキストチャットのみを送信（見知らぬ部屋では無効・相手ストレージ非アクセス）。描画と勝敗判定はローカル、今日の戦績は隔離ストレージのみ。",
+        "ko-KR": "대전에서는 좌표 열거와 친구 방 한정 60자 일반 텍스트 채팅만 전송합니다(낯선 방 비활성화, 상대 저장소 미접근). 그림과 승패 판정은 로컬, 오늘 전적은 격리 저장소에만 보관합니다.",
+        "es-ES": "El duelo envía solo coordenadas enumeradas y chat opcional de texto plano de 60 caracteres en salas de amigos (desactivado con desconocidos), sin leer el almacenamiento del otro. Arte y arbitraje son locales; el registro del día vive en almacenamiento aislado.",
+        "pt-BR": "O duelo envia apenas coordenadas enumeradas e chat opcional em texto simples de 60 caracteres em salas de amigos (desativado com desconhecidos), sem ler o armazenamento do outro. Arte e arbitragem são locais; o registro do dia fica no armazenamento isolado.",
+        "ru-RU": "Дуэль передаёт только перечисления координат и опциональный текстовый чат до 60 символов в дружеских комнатах (отключён для незнакомцев), без чтения чужого хранилища. Графика и судейство локальны, дневной результат — только в изолированном хранилище.",
+        "de-DE": "Das Duell überträgt nur Koordinaten-Enums sowie optionalen 60-Zeichen-Klartextchat in Freundesräumen (bei Fremden deaktiviert), ohne Lesen fremden Speichers. Grafik und Wertung laufen lokal, der Tagesstand liegt nur im isolierten Speicher."
       },
       "sourcePath": "skills/cat-gomoku",
-      "packFile": "packs/cat-gomoku@1.0.0.kcskill.json",
-      "packSha256": "ee4b5a5dfca90bd139f885d7d95b94cf1e1587a0013ee67356322aa541530867",
-      "packBytes": 55999,
+      "packFile": "packs/cat-gomoku@2.10.0.kcskill.json",
+      "packSha256": "45e8827a2e262a8241163a4416491ad65231ebd365aa38220a23feb7cf3aefe3",
+      "packBytes": 189558,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" width=\"96\" height=\"96\" role=\"img\" aria-label=\"猫咪五子棋\">\n  <defs>\n    <linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#f3e7d3\"/>\n      <stop offset=\"1\" stop-color=\"#d9b98a\"/>\n    </linearGradient>\n    <radialGradient id=\"black\" cx=\"0.34\" cy=\"0.3\" r=\"0.75\">\n      <stop offset=\"0\" stop-color=\"#5b524a\"/>\n      <stop offset=\"0.6\" stop-color=\"#241f1b\"/>\n      <stop offset=\"1\" stop-color=\"#0d0a09\"/>\n    </radialGradient>\n    <radialGradient id=\"white\" cx=\"0.34\" cy=\"0.3\" r=\"0.75\">\n      <stop offset=\"0\" stop-color=\"#ffffff\"/>\n      <stop offset=\"0.7\" stop-color=\"#f4ecdd\"/>\n      <stop offset=\"1\" stop-color=\"#dbccb4\"/>\n    </radialGradient>\n  </defs>\n\n  <rect x=\"0\" y=\"0\" width=\"96\" height=\"96\" rx=\"22\" fill=\"url(#bg)\"/>\n\n  <g stroke=\"#8a6a44\" stroke-width=\"1.6\" stroke-linecap=\"round\" opacity=\"0.75\">\n    <line x1=\"14\" y1=\"30\" x2=\"82\" y2=\"30\"/>\n    <line x1=\"14\" y1=\"48\" x2=\"82\" y2=\"48\"/>\n    <line x1=\"14\" y1=\"66\" x2=\"82\" y2=\"66\"/>\n    <line x1=\"30\" y1=\"14\" x2=\"30\" y2=\"82\"/>\n    <line x1=\"48\" y1=\"14\" x2=\"48\" y2=\"82\"/>\n    <line x1=\"66\" y1=\"14\" x2=\"66\" y2=\"82\"/>\n  </g>\n\n  <circle cx=\"30\" cy=\"66\" r=\"9.2\" fill=\"url(#black)\"/>\n  <circle cx=\"39\" cy=\"57\" r=\"9.2\" fill=\"url(#white)\" stroke=\"#c9b797\" stroke-width=\"0.8\"/>\n  <circle cx=\"48\" cy=\"48\" r=\"9.2\" fill=\"url(#black)\"/>\n  <circle cx=\"57\" cy=\"39\" r=\"9.2\" fill=\"url(#white)\" stroke=\"#c9b797\" stroke-width=\"0.8\"/>\n  <circle cx=\"66\" cy=\"30\" r=\"9.2\" fill=\"url(#black)\"/>\n\n  <path d=\"M20 12 L27 20 L13 20 Z\" fill=\"#2a2622\" opacity=\"0.9\"/>\n  <path d=\"M76 12 L83 20 L69 20 Z\" fill=\"#2a2622\" opacity=\"0.9\"/>\n</svg>"
     },
     {
@@ -2156,7 +2158,8 @@
       "schemaVersion": 1,
       "id": "cream-flight",
       "code": "KCS-CREAM-FLIGHT",
-      "version": "1.0.0",
+      "version": "1.0.1",
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cream-flight",
       "apiVersion": 3,
       "minClientVersion": "5.2.7",
       "author": "书香",
@@ -2178,33 +2181,34 @@
         "storage.local",
         "visit.coop"
       ],
-      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cream-flight",
       "window": {
         "mode": "stage-overlay",
         "width": 688,
-        "height": 536,
-        "resizable": false
+        "height": 580,
+        "resizable": true,
+        "minWidth": 480,
+        "minHeight": 380
       },
       "name": {
         "zh-CN": "奶油云岛飞行棋",
         "en-US": "Cream Cloud Air Race"
       },
       "tagline": {
-        "zh-CN": "双人串门对弈，带四架小飞机穿过奶油云岛。",
-        "en-US": "Fly four planes home with your visiting friend."
+        "zh-CN": "双人串门飞行棋，飞进道具气泡，带四架小飞机回家。",
+        "en-US": "Race a friend, pop item bubbles and fly four planes home."
       },
       "description": {
-        "zh-CN": "书香手绘双人飞行棋。串门邀请好友，或独自挑战电脑。抢占顺风格、飞跃彩虹航线、送对手机队返航，四架飞机先抵达星星岛的一方获胜。",
-        "en-US": "A two-player flight race with shortcuts, captures, a solo opponent and desktop pet reactions."
+        "zh-CN": "书香的双人飞行棋。邀请串门好友或挑战电脑。看准气泡里的道具再落子，双格背包自由取舍。九种道具各有用法，四架飞机先抵达星星岛的一方获胜。支持拖动缩放、便签和音效调节。",
+        "en-US": "Play with a visiting friend or the computer. Collect nine illustrated items, manage two slots, and fly four planes home. Includes window controls, a checklist and local sound settings."
       },
       "privacyNote": {
-        "zh-CN": "舞台用于定位透明棋盘，姿态及特效用于桌宠互动，仅响应摸宠及隐私事件。只在本地保存胜负计数与光标偏好。串门仅由宿主转发数字棋局和固定动作，无自由文本。",
-        "en-US": "Local scores and cursor preference only. The host relays board data and fixed actions. No chat or keyboard data."
+        "zh-CN": "仅在本地记录胜负、光标、棋盘布局、当日勾选和音效偏好。气泡声在本地合成。串门只经宿主同步数字棋局和固定动作，不读取按键内容，不传便签或自由文本。",
+        "en-US": "Scores, cursor preference, layout, daily checkmarks and sound settings stay local. Bubble sounds use offline Web Audio. The host relays only board data and fixed actions. No chat or keyboard data."
       },
       "sourcePath": "skills/cream-flight",
-      "packFile": "packs/cream-flight@1.0.0.kcskill.json",
-      "packSha256": "456e3766246431cf855f2ed5718f76bf78b991bde4b3165a104b6f927c3c18ac",
-      "packBytes": 45216,
+      "packFile": "packs/cream-flight@1.0.1.kcskill.json",
+      "packSha256": "c75f0fdba12e979169ac6906d0a04c3206d007cde1cda0ae5db73281cb41df74",
+      "packBytes": 87680,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\">\n <rect x=\"3\" y=\"3\" width=\"90\" height=\"90\" rx=\"27\" fill=\"#ffedcd\" stroke=\"#74462f\" stroke-width=\"4\"/>\n <path d=\"M12 68Q27 57 41 78T85 68\" stroke=\"#c28d54\" fill=\"none\" stroke-width=\"3\" stroke-dasharray=\"5 4\"/>\n <g stroke=\"#603a2b\" stroke-width=\"4\" stroke-linejoin=\"round\">\n <path d=\"M12 35L81 17 58 77 40 53 29 63 30 47Z\" fill=\"#ff846d\"/>\n <path d=\"M12 35L81 17 30 47Z\" fill=\"#fffdf1\"/>\n <path d=\"M29 63L40 53 81 17 30 47Z\" fill=\"#faba65\"/>\n </g>\n</svg>"
     },
     {
@@ -5301,7 +5305,7 @@
       "schemaVersion": 1,
       "id": "work-countdown",
       "code": "KCS-WORK-COUNTDOWN",
-      "version": "1.3.1",
+      "version": "1.4.1",
       "apiVersion": 1,
       "minClientVersion": "5.2.3",
       "author": "老吴 (Hxc0815)",
@@ -5343,10 +5347,10 @@
         "ja-JP": "退勤までの残り時間がひと目で分かる。昼休み・週末休み・スキン・打刻・休憩リマインダーも搭載"
       },
       "description": {
-        "zh-CN": "一个把上下班时间变成实时下班倒计时的面板，带工作日进度条（午休不计入已工作，进度条停在午休开始处并标出午休区间，到点后按加班模式显示已加班时长）。关掉窗口后，小猫旁 Skill Dock 仍由客户端原生秒级倒数并显示进度条，到点弹「到点下班啦」气泡。面板下方显示今日按键/点击次数与每小时活跃柱状图，数据仅来自内核脱敏后的每小时次数聚合，不记录任何按键内容。v1.3.1 包含：更简洁的分组界面（倒计时与进度合并为一张主卡、节奏指标合并为三栏信息带、今日统计与每小时活跃合并、偏好设置按作息时间/提醒/其他分组，「快捷方案」一键套用）；可开关并自由设置起止时间的中午休息时间；三种皮肤——暗夜亮绿（默认）、浅米色（奶油米白+焦糖棕）、水漾蓝（只保留 Aqua Splash 水蓝 #85CED1 与明黄 #FFE45C 双色）；节奏指标条（本周已过%、距周末/距休息、距发薪日，发薪日可选每月 1–31 日；周末休息支持双休、单休、大小周，大小周选定本周后每周一自动交替）；下班前 5/10/15/20/30 分钟预告（经宿主后台提醒，关掉面板也能收到）；加班模式；上下班与午休时间改用双列「时 / 分」滚轮选择器（支持按住鼠标上下拖动、滚轮、触控滑动、点选并自动吸附，沿用当前皮肤配色）；「今日打卡」支持手工上下班打卡、自动扣除午休统计实时工时、按天保存与重置，默认在小猫出现（打开面板或新一天首次出现）时自动打上班卡，可在打卡卡片内关闭改为纯手工；久坐提醒（30/45/60/90 分钟）与喝水提醒（30/45/60/90/120 分钟）复用宿主后台 interval 提醒，只在上班到下班时段内生效。所有设置与打卡记录只写入本技能隔离存储，纯离线、不联网。",
-        "zh-TW": "把上下班時間變成即時下班倒數的面板，附工作日進度條（午休不計入已工作，進度條停在午休開始處並標出午休區間，到點後依加班模式顯示已加班時長）。關閉視窗後，小貓旁的 Skill Dock 仍由客戶端原生秒級倒數並顯示進度條，到點彈「到點下班啦」氣泡。面板下方顯示今日按鍵／點擊次數與每小時活躍柱狀圖，資料僅來自內核脫敏後的每小時次數聚合，不記錄任何按鍵內容。v1.3.1 包含：更簡潔的分組介面（倒數與進度合併為一張主卡、節奏指標合併為三欄資訊帶、今日統計與每小時活躍合併、偏好設定按作息時間／提醒／其他分組，「快捷方案」一鍵套用）；可開關並自由設定起訖時間的中午休息時間；三種皮膚——暗夜亮綠（預設）、淺米色（奶油米白＋焦糖棕）、水漾藍（只保留 Aqua Splash 水藍 #85CED1 與明黃 #FFE45C 雙色）；節奏指標條（本週已過 %、距週末／距休息、距發薪日，發薪日可選每月 1–31 日；週末休息支援雙休、單休、大小週，大小週選定本週後每週一自動交替）；下班前 5/10/15/20/30 分鐘預告（經宿主後台提醒，關閉面板也收得到）；加班模式；上下班與午休時間改為雙列「時 / 分」滾輪選擇器（支援滑鼠按住拖曳、滾輪、觸控滑動、點選並自動吸附，沿用目前皮膚配色）；「今日打卡」支援手工上下班打卡、自動扣除午休統計即時工時、按天儲存與重設，預設在小貓出現（開啟面板或新的一天首次出現）時自動打上班卡，可在打卡卡片內關閉改為純手工；久坐提醒（30/45/60/90 分鐘）與喝水提醒（30/45/60/90/120 分鐘）複用宿主後台 interval 提醒，只在上班到下班時段內生效。所有設定與打卡記錄只寫入本技能隔離儲存，純離線、不連網。",
-        "en-US": "A panel that turns your work hours into a live clock-out countdown with a workday progress bar (lunch never counts as worked time: the bar pauses at lunch start and marks the break on the track; after clock-out it shows overtime under Overtime mode). Close the window and the Skill Dock beside your cat keeps ticking natively every second with the progress bar, popping a clock-out bubble at zero. Below are today’s keystroke/click counts and an hourly activity chart, built only from the kernel’s desensitised hourly totals — no key content is ever recorded. v1.3.1 includes: a cleaner grouped layout (countdown and progress merged into one main card, rhythm metrics condensed into a three-column strip, today’s stats merged with hourly activity, preferences grouped into Schedule / Reminders / Other, and one-tap Quick presets); a toggleable lunch break with editable start/end times; three skins — Dark Lime (default), Cream (warm beige + caramel) and Aqua (Aqua Splash blue #85CED1 and yellow #FFE45C only); a rhythm strip with week progress %, time until weekend/rest day and days until payday (payday 1–31 configurable), with weekend mode options for two-day weekends, single-day weekends and alternating big/small weeks (pick this week once and it flips automatically every Monday); a heads-up reminder 5/10/15/20/30 minutes before clock-out delivered through the host’s background daily reminder so it works with the panel closed; Overtime mode; two-column wheel time pickers for work and lunch times (mouse drag, wheel, touch scroll, tap, snap-to-row, themed to the active skin); a Punch Clock card with manual clock-in/out, live worked time excluding lunch, per-day storage and reset, plus optional auto clock-in when the cat appears (panel opens or first launch of a new day), switchable off right inside the card; and sedentary (30/45/60/90 min) and water (30/45/60/90/120 min) reminders powered by host background interval reminders, active only during work hours. All settings and punch records stay in this skill’s sandboxed storage; 100% offline, no network.",
-        "ja-JP": "勤務時間をリアルタイムの退勤カウントダウンに変えるパネル。勤務進捗バー付き（昼休みは勤務時間に含まず、バーは昼休み開始位置で停止し区間を表示。退勤後は残業モードで残業時間を表示）。ウィンドウを閉じても、猫の隣の Skill Dock がネイティブに毎秒カウントダウンと進捗バーを表示し、退勤時刻にバブルを表示します。下部には今日のキー入力・クリック回数と時間帯別アクティビティを表示（カーネルが匿名化した毎時の回数のみ参照し、入力内容は記録しません）。v1.3.1 の内容：より整理されたグループ表示（カウントダウンと進捗を 1 枚のメインカードに統合、リズム指標を 3 列ストリップに集約、今日の統計と時間帯別アクティビティを統合、設定を勤務時間／リマインダー／その他にグループ化、「クイック設定」で一括適用）；オン/オフと時刻変更ができる昼休み時間、3 種のスキン（ダークライムが既定、クリームベージュ、アクアは Aqua Splash ブルー #85CED1 とイエロー #FFE45C の 2 色のみ）、リズム指標バー（今週の進捗％・週末／休息日まで・給料日まで。給料日は毎月 1〜31 日で設定可能。週末の休みは 2 連休・日曜休み・大小週から選択でき、大小週は今週を一度選ぶと毎週月曜に自動で切り替わります）、退勤前 5/10/15/20/30 分のお知らせ（ホストのバックグラウンド毎日リマインダーでパネルを閉じていても通知）、残業モード、始業・終業・昼休み時刻の 2 列ホイールピッカー（マウスドラッグ・ホイール・タッチスクロール・タップ・自動スナップ対応、現在のスキン配色を維持）、「今日の打刻」カード（手動の出退勤打刻、昼休み控除の実働時間、日別保存とリセット、猫が現れたとき＝パネルを開いた時や新しい日に初めて表示された時の自動出勤打刻をカード内スイッチでオフにして手動のみに変更可能）、座りすぎ（30/45/60/90 分）と水分補給（30/45/60/90/120 分）のリマインダー（ホストのバックグラウンド interval リマインダーを利用し、勤務時間帯のみ通知）。設定と打刻記録は本スキルの隔離ストレージにのみ保存し、完全オフライン・ネットワーク接続なしで動作します。"
+        "zh-CN": "一个把上下班时间变成实时下班倒计时的面板，带工作日进度条（午休不计入已工作，进度条停在午休开始处并标出午休区间，到点后按加班模式显示已加班时长）。关掉窗口后，小猫旁 Skill Dock 仍由客户端原生秒级倒数并显示进度条，到点弹「到点下班啦」气泡。面板下方显示今日按键/点击次数与每小时活跃柱状图，数据仅来自内核脱敏后的每小时次数聚合，不记录任何按键内容。v1.4.1 包含：更简洁的分组界面（倒计时与进度合并为一张主卡、节奏指标合并为四栏信息带、今日统计与每小时活跃合并、偏好设置按作息时间/提醒/其他分组，「快捷方案」一键套用）；可开关并自由设置起止时间的中午休息时间；四种皮肤——蜜桃汽水（默认，奶油蜜桃底 + 草莓粉 #FF6B8B + 橘子汽水橙）、薄荷布丁（薄荷奶绿 + 青提绿 #1FB88A + 柠檬黄 #FFD44D）、夜场荧光（深橄榄黑底 + 亮绿 #5CFF5C + 深绿 #0B6B2F + 琥珀金状态色 #FFB703）和蓝莓奶盖（奶紫底 + 蓝莓紫 #8B6CF6 + 棉花糖粉）；旧版的暗夜亮绿 / 浅米色 / 水漾蓝配置会自动归到蜜桃汽水；节奏指标条（本周已过%、距周末/距休息、距发薪日、距最近法定节假日；法定节假日含元旦、春节、清明节、劳动节、端午节、中秋节、国庆节，自动取离当天最近的一个，日期覆盖 2026–2035；发薪日可选每月 1–31 日；周末休息支持双休、单休、大小周，大小周选定本周后每周一自动交替）；下班前 5/10/15/20/30 分钟预告（经宿主后台提醒，关掉面板也能收到）；加班模式；上下班与午休时间改用双列「时 / 分」滚轮选择器（支持按住鼠标上下拖动、滚轮、触控滑动、点选并自动吸附，沿用当前皮肤配色）；「今日打卡」支持手工上下班打卡、自动扣除午休统计实时工时、按天保存与重置，默认在小猫出现（打开面板或新一天首次出现）时自动打上班卡，可在打卡卡片内关闭改为纯手工；久坐提醒（30/45/60/90 分钟）与喝水提醒（30/45/60/90/120 分钟）复用宿主后台 interval 提醒，只在上班到下班时段内生效。所有设置与打卡记录只写入本技能隔离存储，纯离线、不联网。",
+        "zh-TW": "把上下班時間變成即時下班倒數的面板，附工作日進度條（午休不計入已工作，進度條停在午休開始處並標出午休區間，到點後依加班模式顯示已加班時長）。關閉視窗後，小貓旁的 Skill Dock 仍由客戶端原生秒級倒數並顯示進度條，到點彈「到點下班啦」氣泡。面板下方顯示今日按鍵／點擊次數與每小時活躍柱狀圖，資料僅來自內核脫敏後的每小時次數聚合，不記錄任何按鍵內容。v1.4.1 包含：更簡潔的分組介面（倒數與進度合併為一張主卡、節奏指標合併為四欄資訊帶、今日統計與每小時活躍合併、偏好設定按作息時間／提醒／其他分組，「快捷方案」一鍵套用）；可開關並自由設定起訖時間的中午休息時間；四種皮膚——蜜桃汽水（預設，奶油蜜桃底 + 草莓粉 #FF6B8B + 橘子汽水橙）、薄荷布丁（薄荷奶綠 + 青提綠 #1FB88A + 檸檬黃 #FFD44D）、夜場螢光（深橄欖黑底 + 亮綠 #5CFF5C + 深綠 #0B6B2F + 琥珀金狀態色 #FFB703）和藍莓奶蓋（奶紫底 + 藍莓紫 #8B6CF6 + 棉花糖粉）；舊版的暗夜亮綠／淺米色／水漾藍設定會自動歸到蜜桃汽水；節奏指標條（本週已過 %、距週末／距休息、距發薪日、距最近法定節假日；法定節假日含元旦、春節、清明節、勞動節、端午節、中秋節、國慶節，自動取離當天最近的一個，日期覆蓋 2026–2035；發薪日可選每月 1–31 日；週末休息支援雙休、單休、大小週，大小週選定本週後每週一自動交替）；下班前 5/10/15/20/30 分鐘預告（經宿主後台提醒，關閉面板也收得到）；加班模式；上下班與午休時間改為雙列「時 / 分」滾輪選擇器（支援滑鼠按住拖曳、滾輪、觸控滑動、點選並自動吸附，沿用目前皮膚配色）；「今日打卡」支援手工上下班打卡、自動扣除午休統計即時工時、按天儲存與重設，預設在小貓出現（開啟面板或新的一天首次出現）時自動打上班卡，可在打卡卡片內關閉改為純手工；久坐提醒（30/45/60/90 分鐘）與喝水提醒（30/45/60/90/120 分鐘）複用宿主後台 interval 提醒，只在上班到下班時段內生效。所有設定與打卡記錄只寫入本技能隔離儲存，純離線、不連網。",
+        "en-US": "A panel that turns your work hours into a live clock-out countdown with a workday progress bar (lunch never counts as worked time: the bar pauses at lunch start and marks the break on the track; after clock-out it shows overtime under Overtime mode). Close the window and the Skill Dock beside your cat keeps ticking natively every second with the progress bar, popping a clock-out bubble at zero. Below are today’s keystroke/click counts and an hourly activity chart, built only from the kernel’s desensitised hourly totals — no key content is ever recorded. v1.4.1 includes: a cleaner grouped layout (countdown and progress merged into one main card, rhythm metrics condensed into a four-column strip, today’s stats merged with hourly activity, preferences grouped into Schedule / Reminders / Other, and one-tap Quick presets); a toggleable lunch break with editable start/end times; four skins — Peach Soda (default; cream peach with strawberry pink #FF6B8B and orange soda), Mint Pudding (mint milk with green grape #1FB88A and lemon yellow #FFD44D), Night Pitch (deep olive-black with bright green #5CFF5C, deep green #0B6B2F and amber state accents #FFB703) and Blueberry Cream (milky lavender with blueberry purple #8B6CF6 and cotton-candy pink); saved Dark Lime / Cream / Aqua settings automatically fall back to Peach Soda; a rhythm strip with week progress %, time until weekend/rest day, days until payday (payday 1–31 configurable), and days until the nearest Chinese public holiday (New Year's Day, Spring Festival, Qingming, Labour Day, Dragon Boat, Mid-Autumn and National Day; the nearest upcoming holiday is picked automatically, dates 2026–2035), with weekend mode options for two-day weekends, single-day weekends and alternating big/small weeks (pick this week once and it flips automatically every Monday); a heads-up reminder 5/10/15/20/30 minutes before clock-out delivered through the host’s background daily reminder so it works with the panel closed; Overtime mode; two-column wheel time pickers for work and lunch times (mouse drag, wheel, touch scroll, tap, snap-to-row, themed to the active skin); a Punch Clock card with manual clock-in/out, live worked time excluding lunch, per-day storage and reset, plus optional auto clock-in when the cat appears (panel opens or first launch of a new day), switchable off right inside the card; and sedentary (30/45/60/90 min) and water (30/45/60/90/120 min) reminders powered by host background interval reminders, active only during work hours. All settings and punch records stay in this skill’s sandboxed storage; 100% offline, no network.",
+        "ja-JP": "勤務時間をリアルタイムの退勤カウントダウンに変えるパネル。勤務進捗バー付き（昼休みは勤務時間に含まず、バーは昼休み開始位置で停止し区間を表示。退勤後は残業モードで残業時間を表示）。ウィンドウを閉じても、猫の隣の Skill Dock がネイティブに毎秒カウントダウンと進捗バーを表示し、退勤時刻にバブルを表示します。下部には今日のキー入力・クリック回数と時間帯別アクティビティを表示（カーネルが匿名化した毎時の回数のみ参照し、入力内容は記録しません）。v1.4.1 の内容：より整理されたグループ表示（カウントダウンと進捗を 1 枚のメインカードに統合、リズム指標を 4 列ストリップに集約、今日の統計と時間帯別アクティビティを統合、設定を勤務時間／リマインダー／その他にグループ化、「クイック設定」で一括適用）；オン/オフと時刻変更ができる昼休み時間、4 種のスキン（既定はピーチソーダ：クリームピーチにストロベリーピンク #FF6B8B とオレンジソーダ、ミントプリン：ミントミルクにグリーングレープ #1FB88A とレモンイエロー #FFD44D、ナイトピッチ：深いオリーブブラックに明るいグリーン #5CFF5C・深緑 #0B6B2F・アンバー #FFB703、ブルーベリークリーム：ミルキーラベンダーにブルーベリーパープル #8B6CF6 とコットンキャンディピンク。旧ダークライム／クリーム／アクア設定はピーチソーダに自動で切り替わります）、リズム指標バー（今週の進捗％・週末／休息日まで・給料日まで・最も近い中国の法定祝日まで。祝日は元日・春節・清明節・労働節・端午節・中秋節・国慶節を収録し、当日に最も近い祝日を自動表示（2026〜2035 年対応）。給料日は毎月 1〜31 日で設定可能。週末の休みは 2 連休・日曜休み・大小週から選択でき、大小週は今週を一度選ぶと毎週月曜に自動で切り替わります）、退勤前 5/10/15/20/30 分のお知らせ（ホストのバックグラウンド毎日リマインダーでパネルを閉じていても通知）、残業モード、始業・終業・昼休み時刻の 2 列ホイールピッカー（マウスドラッグ・ホイール・タッチスクロール・タップ・自動スナップ対応、現在のスキン配色を維持）、「今日の打刻」カード（手動の出退勤打刻、昼休み控除の実働時間、日別保存とリセット、猫が現れたとき＝パネルを開いた時や新しい日に初めて表示された時の自動出勤打刻をカード内スイッチでオフにして手動のみに変更可能）、座りすぎ（30/45/60/90 分）と水分補給（30/45/60/90/120 分）のリマインダー（ホストのバックグラウンド interval リマインダーを利用し、勤務時間帯のみ通知）。設定と打刻記録は本スキルの隔離ストレージにのみ保存し、完全オフライン・ネットワーク接続なしで動作します。"
       },
       "privacyNote": {
         "zh-CN": "100% 本地离线：上下班时间、午休时段、周末休息模式、提醒开关、发薪日、皮肤、自动打卡开关与今日打卡记录只写入技能自己的隔离存储；活跃数据只读取内核脱敏后的每小时次数聚合，不接触任何按键字符、密码框或窗口标题；不联网、不读写剪贴板。",
@@ -5355,9 +5359,9 @@
         "ja-JP": "100% ローカル・オフライン：勤務時間、昼休み、週末休み設定、リマインダー設定、給料日、スキン、自動打刻設定、打刻記録は本スキルの隔離ストレージにのみ保存されます。アクティブ度はカーネルが匿名化した毎時の回数のみを参照し、キー入力内容・パスワード欄・ウィンドウタイトルは一切読み取りません。ネットワーク接続・クリップボードアクセスもありません。"
       },
       "sourcePath": "skills/work-countdown",
-      "packFile": "packs/work-countdown@1.3.1.kcskill.json",
-      "packSha256": "4533f7ad17b47f6a6d4f6d27b1195cc3a4b98486402523ae3c6dac391de2a616",
-      "packBytes": 125122,
+      "packFile": "packs/work-countdown@1.4.1.kcskill.json",
+      "packSha256": "2b8d4854134d98f89270d045b2c64382be931b3e4d3e2330966f902d77a65c8e",
+      "packBytes": 138164,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\">\n  <rect x=\"2\" y=\"2\" width=\"60\" height=\"60\" rx=\"16\" fill=\"#12160f\"/>\n  <circle cx=\"32\" cy=\"30\" r=\"17\" fill=\"none\" stroke=\"#2c3527\" stroke-width=\"4\"/>\n  <path d=\"M32 13a17 17 0 0 1 14.7 8.5\" fill=\"none\" stroke=\"#c7f24a\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n  <path d=\"M32 21v10l7 4\" fill=\"none\" stroke=\"#f7f4ed\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <rect x=\"16\" y=\"51\" width=\"32\" height=\"6\" rx=\"3\" fill=\"#2c3527\"/>\n  <rect x=\"16\" y=\"51\" width=\"22\" height=\"6\" rx=\"3\" fill=\"#c7f24a\"/>\n</svg>"
     }
   ]
