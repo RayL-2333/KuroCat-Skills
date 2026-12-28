@@ -5,13 +5,13 @@
     { emoji: '🍓', zh: '草莓云朵奶盖', en: 'Strawberry Cloud', artZh: '🎨 双层甜心', artEn: '🎨 Sweet Heart', noteZh: '酸甜鲜草莓配双层奶泡爱心', noteEn: 'Berry foam layered heart' },
     { emoji: '🌼', zh: '桂花燕麦拿铁', en: 'Osmanthus Oat', artZh: '🎨 金桂郁金香', artEn: '🎨 Tulip Art', noteZh: '三层咖啡郁金香撒金色桂花', noteEn: '3-tier tulip & osmanthus' },
     { emoji: '🌙', zh: '星夜限定猫猫特调', en: 'Midnight Special', artZh: '🎨 星月猫咪', artEn: '🎨 Star Moon', noteZh: '隐藏限定弯月星光小猫拉花', noteEn: 'Secret star & crescent cat' },
-    { emoji: '🧊', zh: '早八冰美式', en: '8AM Iced Americano', artZh: '', artEn: '', noteZh: '一口清醒，灵魂瞬间开机', noteEn: 'Crisp wake-up espresso' },
-    { emoji: '🍫', zh: '焦糖布丁热可可', en: 'Caramel Hot Cocoa', artZh: '', artEn: '', noteZh: '冬夜窝沙发必备的暖甜', noteEn: 'Rich cozy winter cocoa' },
-    { emoji: '🌊', zh: '海盐芝士冷萃', en: 'Sea-Salt Cold Brew', artZh: '', artEn: '', noteZh: '微咸芝士奶盖碰撞冷萃香', noteEn: 'Savory cheese foam & brew' },
-    { emoji: '🍑', zh: '蜜桃乌龙气泡', en: 'Peach Oolong Fizz', artZh: '', artEn: '', noteZh: '咕嘟冒泡的清爽水蜜桃', noteEn: 'Sparkling white peach tea' },
-    { emoji: '🥥', zh: '生椰冰拿铁', en: 'Coconut Iced Latte', artZh: '', artEn: '', noteZh: '清甜厚椰乳，永远的神', noteEn: 'Sweet creamy coconut latte' },
-    { emoji: '🍰', zh: '提拉米苏摩卡', en: 'Tiramisu Mocha', artZh: '', artEn: '', noteZh: '可可粉撒满马斯卡彭奶霜', noteEn: 'Cocoa-dusted mascarpone' },
-    { emoji: '🧋', zh: '黑糖珍珠鲜奶', en: 'Brown Sugar Boba', artZh: '', artEn: '', noteZh: '软糯波霸配温热鲜奶', noteEn: 'Warm caramelized boba milk' },
+    { emoji: '🧊', zh: '早八冰美式', en: '8AM Iced Americano', artZh: '🎨 满电早八', artEn: '🎨 Wake-Up Bolt', noteZh: '一口清醒，满电闪电拉花瞬间开机', noteEn: 'Crisp espresso with full-charge bolt art' },
+    { emoji: '🍫', zh: '焦糖布丁热可可', en: 'Caramel Hot Cocoa', artZh: '🎨 焦糖小熊', artEn: '🎨 Caramel Bear', noteZh: '暖甜可可配绵密焦糖小熊奶泡', noteEn: 'Cozy winter cocoa with teddy bear art' },
+    { emoji: '🌊', zh: '海盐芝士冷萃', en: 'Sea-Salt Cold Brew', artZh: '🎨 海浪小鱼', artEn: '🎨 Ocean Fish', noteZh: '海盐芝士奶盖跃起海浪小鱼拉花', noteEn: 'Savory sea-salt foam with ocean fish art' },
+    { emoji: '🍑', zh: '蜜桃乌龙气泡', en: 'Peach Oolong Fizz', artZh: '🎨 蜜桃泡泡', artEn: '🎨 Peach Fizz', noteZh: '清爽水蜜桃轮廓配咕嘟气泡高光', noteEn: 'Sparkling peach tea with rosy peach art' },
+    { emoji: '🥥', zh: '生椰冰拿铁', en: 'Coconut Iced Latte', artZh: '🎨 海岛椰树', artEn: '🎨 Island Palm', noteZh: '厚椰乳画满热带椰树与小太阳', noteEn: 'Creamy coconut milk with island palm art' },
+    { emoji: '🍰', zh: '提拉米苏摩卡', en: 'Tiramisu Mocha', artZh: '🎨 可可树叶', artEn: '🎨 Cocoa Rosetta', noteZh: '经典多层咖啡树叶拉花撒满可可粉', noteEn: 'Classic layered rosetta dusted with cocoa' },
+    { emoji: '🧋', zh: '黑糖珍珠鲜奶', en: 'Brown Sugar Boba', artZh: '🎨 黑糖波霸', artEn: '🎨 Boba Smile', noteZh: '黑糖虎纹挂壁配珍珠微笑拉花', noteEn: 'Caramelized tiger swirl & boba smile art' },
   ];
 
   function renderDrinks(isEn) {
@@ -68,7 +68,7 @@
         subEl.textContent = 'Click Cat Café inside Interact → Skills to launch the seamless 3D desktop counter.';
       }
       if (headEl) {
-        headEl.textContent = '12 Specialty Drinks (5 Signature Latte Arts)';
+        headEl.textContent = '12 Specialty Drinks (All 12 Signature Latte Arts)';
       }
     }
 
