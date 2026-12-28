@@ -1379,3 +1379,16 @@ kbd {
   font-size: 12px;
   color: var(--text-2);
 }
+
+/* 自由拖拽窗口手势反馈（顶部栏 / 摸鱼词条；双击恢复贴靠猫旁） */
+#shell-main .topbar,
+#shell-ticker .ticker-main {
+  cursor: grab;
+  touch-action: none;
+}
+
+#app.is-dragging #shell-main .topbar,
+#app.is-dragging #shell-ticker .ticker-main,
+#app.is-dragging {
+  cursor: grabbing !important;
+}

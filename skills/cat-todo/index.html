@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>喵喵手账待办 · Meow Stationery Todo</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="desk-stage" id="desk-stage">
+    <section class="notebook-shell" id="notebook-shell" aria-label="喵喵手账待办">
+      <!-- Layer 1 (BEHIND notebook card): Active 3D KuroCat / Skin Plaza Character peeking over the top edge -->
+      <div class="peeker-head-layer" id="peeker-head-layer" aria-hidden="true">
+        <div class="peeker-bob" id="peeker-bob">
+          <div class="peeker-figure" id="peeker-figure"></div>
+        </div>
+      </div>
+
+      <!-- Layer 3 (OVER top card border): Snug 3D gripping paws & interactive pet hit area -->
+      <div class="peeker-paws-layer" id="peeker-paws-layer" aria-hidden="true">
+        <div class="peeker-paws" id="peeker-paws"></div>
+      </div>
+      <div class="peeker-particles" id="peeker-particles" aria-hidden="true"></div>
+      <button type="button" class="peeker-hit" id="peeker-stage" aria-label="摸摸桌宠" title="摸摸桌宠"></button>
+
+      <!-- Layer 2 (MIDDLE): Hobonichi Dot-Grid Paper Card (naturally occludes character lower torso!) -->
+      <div class="notebook-card" id="notebook-card">
+        <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+
+        <!-- Subtle In-Card Toast -->
+        <div class="nb-toast" id="nb-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- Header -->
+        <header class="nb-header">
+          <div class="nb-title-col">
+            <h1 class="nb-title" id="nb-title">今天的手账</h1>
+            <div class="nb-meta-row">
+              <span class="date-pill" id="date-pill">12月29日 · 周二</span>
+              <span class="companion-sub" id="companion-sub">小黑猫陪你打卡</span>
+            </div>
+          </div>
+
+          <div class="nb-progress-col">
+            <div class="paw-stamps" id="paw-stamps" role="img" aria-label="今日打卡进度"></div>
+            <div class="progress-foot">
+              <span class="progress-fraction" id="progress-fraction">0/0</span>
+              <button
+                type="button"
+                class="sfx-btn"
+                id="export-btn"
+                aria-label="导出今日手账图或 Markdown 日报"
+                title="导出今日手账图 / Markdown 日报"
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 3.4v8.2M6.8 6.4L10 3.2l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4.2 11.4v3.4a1.6 1.6 0 0 0 1.6 1.6h8.4a1.6 1.6 0 0 0 1.6-1.6v-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="sfx-btn"
+                id="sfx-btn"
+                aria-label="切换手账音效"
+                title="切换手账音效"
+              ></button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Overdue Carry-Over Banner (Today tab only when needed) -->
+        <div class="status-banner banner-overdue" id="overdue-banner" hidden>
+          <span class="banner-text" id="overdue-text"></span>
+          <button type="button" class="banner-btn" id="btn-carry-overdue">一键顺延</button>
+        </div>
+
+        <!-- All Done Celebration + Real Treat Drop Banner -->
+        <div class="status-banner banner-celebrate" id="celebrate-banner" hidden>
+          <span class="banner-text" id="celebrate-text">✨ 今日手账全部打卡完成！</span>
+          <button type="button" class="banner-btn banner-btn-treat" id="btn-feed-treat" hidden>去喂猫 🐟</button>
+        </div>
+
+        <!-- Quick-Add Slot (Today & Planned tabs) -->
+        <div class="quick-add-wrap" id="quick-add-wrap">
+          <div class="quick-add-box" id="quick-add-box">
+            <button
+              type="button"
+              class="tag-cycle-btn"
+              id="tag-cycle-btn"
+              aria-label="切换标签分类"
+              title="点击切换标签（工作 / 生活 / 学习 / ⭐ 期待 / 🔥 紧急）"
+            >
+              <svg class="tag-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4.5 4.5h6.6a2 2 0 0 1 1.42.59l7.15 7.15a2 2 0 0 1 0 2.83l-4.6 4.6a2 2 0 0 1-2.83 0l-7.15-7.15a2 2 0 0 1-.59-1.42V4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="8.6" cy="8.6" r="1.4" fill="currentColor"/>
+              </svg>
+              <span class="tag-cycle-dot" id="tag-cycle-dot"></span>
+            </button>
+
+            <input
+              type="text"
+              class="quick-input"
+              id="quick-input"
+              maxlength="80"
+              autocomplete="off"
+              placeholder="写下今天的小事..."
+              aria-label="输入待办事项"
+            />
+
+            <button
+              type="button"
+              class="quick-add-btn"
+              id="quick-add-btn"
+              aria-label="添加待办"
+              title="添加待办"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 4.5v11M4.5 10h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Expandable Inline Options Strip -->
+          <div class="quick-options" id="quick-options" hidden>
+            <div class="opt-row">
+              <div class="opt-tags" id="opt-tags"></div>
+              <div class="opt-washis" id="opt-washis" role="radiogroup" aria-label="和纸胶带配色"></div>
+            </div>
+            <div class="opt-row opt-row-schedule">
+              <div class="opt-dates" id="opt-dates">
+                <button type="button" class="opt-chip" data-date-mode="today" id="opt-date-today">今天</button>
+                <button type="button" class="opt-chip" data-date-mode="tomorrow" id="opt-date-tomorrow">明天</button>
+                <label class="opt-chip opt-date-custom-wrap" id="opt-date-custom-wrap">
+                  <span id="opt-date-custom-label">选日期</span>
+                  <input type="date" class="opt-date-input" id="opt-date-input" aria-label="选择日期" />
+                </label>
+              </div>
+              <label class="opt-time-wrap" title="设好时间后，关窗到点小猫也会头顶冒泡提醒你">
+                <svg class="opt-clock-svg" viewBox="0 0 18 18" aria-hidden="true">
+                  <circle cx="9" cy="9" r="6.8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M9 5.3v4l2.6 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <input type="time" class="opt-time-input" id="opt-time-input" aria-label="到点气泡提醒时间" />
+              </label>
+            </div>
+            <div class="opt-row opt-row-repeat">
+              <span class="opt-repeat-label" id="opt-repeat-label">🔁 周期</span>
+              <div class="opt-repeats" id="opt-repeats"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Done Summary Strip + Monthly Paw Calendar (Completed tab only) -->
+        <div class="done-toolbar" id="done-toolbar" hidden>
+          <div class="streak-pill" id="streak-pill">
+            <span class="streak-flame" aria-hidden="true">🔥</span>
+            <span id="streak-text">已连续打卡 1 天</span>
+          </div>
+          <div class="done-toolbar-right">
+            <button type="button" class="cal-toggle-btn" id="btn-toggle-cal" aria-expanded="true">📅 日历</button>
+            <button type="button" class="clear-done-btn" id="btn-clear-done">一键清理</button>
+          </div>
+        </div>
+
+        <div class="month-cal-wrap" id="month-cal-wrap" hidden>
+          <div class="cal-head">
+            <button type="button" class="cal-nav-btn" id="cal-prev" aria-label="上个月">‹</button>
+            <span class="cal-month-title" id="cal-month-title">2026年12月</span>
+            <button type="button" class="cal-nav-btn" id="cal-next" aria-label="下个月">›</button>
+          </div>
+          <div class="cal-weekdays" id="cal-weekdays"></div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="cal-legend">
+            <span class="cal-leg-item"><i class="cal-dot is-gold"></i><span id="cal-leg-all">全清金爪</span></span>
+            <span class="cal-leg-item"><i class="cal-dot is-caramel"></i><span id="cal-leg-part">部分打卡</span></span>
+            <span class="cal-filter-pill" id="cal-filter-pill" hidden>
+              <span id="cal-filter-text"></span>
+              <button type="button" class="cal-filter-clear" id="cal-filter-clear">全部</button>
+            </span>
+          </div>
+        </div>
+
+        <!-- Scrollable Sticky-Note Task List -->
+        <div class="task-scroll" id="task-scroll">
+          <div class="task-list" id="task-list" role="list"></div>
+          <div class="empty-state" id="empty-state" hidden></div>
+        </div>
+
+        <!-- Bottom 3-Tab Stationery Bar ONLY (Today | Planned | Completed) -->
+        <nav class="tab-bar" role="tablist" aria-label="手账视图切换">
+          <button type="button" class="tab-item is-active" id="tab-today" role="tab" aria-selected="true" data-tab="today">
+            <svg class="tab-svg" viewBox="0 0 22 22" aria-hidden="true">
+              <circle cx="11" cy="11" r="4.1" fill="none" stroke="currentColor" stroke-width="1.75"/>
+              <path d="M11 2.7v2.1M11 17.2v2.1M2.7 11h2.1M17.2 11h2.1M5.1 5.1l1.5 1.5M15.4 15.4l1.5 1.5M16.9 5.1l-1.5 1.5M6.6 15.4l-1.5 1.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+            </svg>
+            <span class="tab-label" id="tab-label-today">今天</span>
+          </button>
+
+          <button type="button" class="tab-item" id="tab-planned" role="tab" aria-selected="false" data-tab="planned">
+            <svg class="tab-svg" viewBox="0 0 22 22" aria-hidden="true">
+              <rect x="3.5" y="4.8" width="15" height="13.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M3.5 9.2h15M7.5 2.8v3.4M14.5 2.8v3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="8" cy="12.8" r="1.1" fill="currentColor"/>
+              <circle cx="11" cy="12.8" r="1.1" fill="currentColor"/>
+              <circle cx="14" cy="12.8" r="1.1" fill="currentColor"/>
+            </svg>
+            <span class="tab-label" id="tab-label-planned">计划</span>
+          </button>
+
+          <button type="button" class="tab-item" id="tab-done" role="tab" aria-selected="false" data-tab="done">
+            <svg class="tab-svg" viewBox="0 0 22 22" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M7.6 11.2l2.3 2.3 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="tab-label" id="tab-label-done">已完成</span>
+          </button>
+        </nav>
+
+        <!-- One-Click Export Journal Poster & Markdown Report Sheet -->
+        <div class="export-modal" id="export-modal" role="dialog" aria-modal="true" aria-label="导出今日手账" hidden>
+          <div class="export-sheet">
+            <div class="export-head">
+              <span class="export-title" id="export-title">导出今日手账</span>
+              <button type="button" class="export-close" id="export-close" aria-label="关闭">×</button>
+            </div>
+            <div class="poster-preview-box">
+              <img id="poster-preview-img" class="poster-preview-img" alt="今日手账预览" />
+            </div>
+            <div class="export-actions">
+              <button type="button" class="exp-btn is-primary" id="btn-copy-poster">📋 复制手账图</button>
+              <button type="button" class="exp-btn" id="btn-save-poster">💾 保存 PNG</button>
+              <button type="button" class="exp-btn is-md" id="btn-export-md">📝 导出 Markdown 日报</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./vendor-three.js"></script>
+  <script src="./peeker-3d.js"></script>
+  <script src="./skill.js"></script>
+</body>
+</html>

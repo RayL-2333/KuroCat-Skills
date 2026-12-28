@@ -633,7 +633,7 @@
         return k.reminder.set({
           id: 'ielts-cat-quiz',
           kind: 'interval',
-          everyMinutes: state.reminderMins,
+          intervalMinutes: state.reminderMins,
           title: '🦆 烤鸭猫抽考时间！',
           sub: sub,
           icon: '🦆',
@@ -644,45 +644,226 @@
     });
   }
 
-  /* ---------- 舞台贴猫定位与双形态尺寸切换 ---------- */
-  function placeBesideCat(st) {
-    if (!st) return Promise.resolve();
+  /* ---------- 舞台贴猫定位、DPI 归一与自由拖拽 ---------- */
+  var lastArea = null;
+  var boundsQueue = Promise.resolve();
+  var pendingBounds = null;
+  var dragState = null;
+  var dragSuppressClickUntil = 0;
+  var dragGuardTimer = 0;
+
+  function normalizeStageScreen(st) {
+    if (!st) return null;
+    // 5.2.7+ 返回显示器和宠物的物理像素，setOverlayBounds 接受逻辑像素；兼容已返回逻辑坐标的宿主/模拟器
+    var sf = (Number.isFinite(st.scaleFactor) && st.scaleFactor > 0 &&
+      Math.abs((window.screen && window.screen.availWidth || 0) - (st.monitorRight - st.monitorLeft)) > 1)
+      ? st.scaleFactor : 1;
+    var left = Math.round(st.monitorLeft / sf);
+    var top = Math.round(st.monitorTop / sf);
+    var right = Math.round(st.monitorRight / sf);
+    var bottom = Math.round(st.monitorBottom / sf);
+    var winX = Math.round(st.winX / sf);
+    var winY = Math.round(st.winY / sf);
+    var winW = Math.round(st.winW / sf);
+    var winH = Math.round(st.winH / sf);
+    if (![left, top, right, bottom, winX, winY, winW, winH].every(Number.isFinite)) return null;
+    if (right - left < 220 || bottom - top < 140) return null;
+    return {
+      sf: sf,
+      left: left, top: top, right: right, bottom: bottom,
+      winX: winX, winY: winY, winW: winW, winH: winH,
+      cursorX: Number.isFinite(st.cursorX) ? Math.round(st.cursorX / sf) : 0,
+      cursorY: Number.isFinite(st.cursorY) ? Math.round(st.cursorY / sf) : 0
+    };
+  }
+
+  function clampOverlayPos(x, y, w, h, area) {
+    if (!area) return { x: Math.round(x), y: Math.round(y) };
+    var minX = area.left + 6;
+    var maxX = Math.max(minX, area.right - w - 6);
+    var minY = area.top + 6;
+    var maxY = Math.max(minY, area.bottom - h - 6);
+    return {
+      x: Math.max(minX, Math.min(maxX, Math.round(x))),
+      y: Math.max(minY, Math.min(maxY, Math.round(y)))
+    };
+  }
+
+  function pushOverlayBounds(x, y, w, h) {
+    stageRect = { x: Math.round(x), y: Math.round(y), w: w, h: h };
+    pendingBounds = { x: stageRect.x, y: stageRect.y, width: w, height: h };
+    boundsQueue = boundsQueue.then(function () {
+      if (!pendingBounds || suspended) return;
+      var target = pendingBounds;
+      pendingBounds = null;
+      return ask(function (k) {
+        return k.stage.setOverlayBounds(target);
+      });
+    });
+    return boundsQueue;
+  }
+
+  function placeBesideCat(st, forceSnap) {
+    var area = normalizeStageScreen(st);
+    if (!area) return Promise.resolve();
+    lastArea = area;
     var w = isTicker ? TICKER_W : FULL_W;
     var h = isTicker ? TICKER_H : FULL_H;
-    var leftBound = st.monitorLeft + 10;
-    var rightBound = st.monitorRight - w - 10;
-    var topBound = st.monitorTop + 10;
-    var bottomBound = st.monitorBottom - h - 10;
+
+    if (!forceSnap && state.manualPos && Number.isFinite(state.manualPos.x) && Number.isFinite(state.manualPos.y)) {
+      var kept = clampOverlayPos(state.manualPos.x, state.manualPos.y, w, h, area);
+      state.manualPos = { x: kept.x, y: kept.y };
+      return pushOverlayBounds(kept.x, kept.y, w, h);
+    }
+
+    var leftBound = area.left + 10;
+    var rightBound = Math.max(leftBound, area.right - w - 10);
+    var topBound = area.top + 10;
+    var bottomBound = Math.max(topBound, area.bottom - h - 10);
 
     var x, y;
     if (isTicker) {
-      // 摸鱼条优先贴在猫上方或正侧方
-      x = Math.max(leftBound, Math.min(rightBound, Math.round(st.winX + (st.winW - w) * 0.5)));
-      var above = st.winY - h - 8;
-      y = above >= topBound ? above : Math.min(bottomBound, st.winY + st.winH + 8);
+      x = Math.max(leftBound, Math.min(rightBound, Math.round(area.winX + (area.winW - w) * 0.5)));
+      var above = area.winY - h - 8;
+      y = above >= topBound ? above : Math.min(bottomBound, area.winY + area.winH + 8);
     } else {
-      var rightX = st.winX + st.winW + 12;
-      var leftX = st.winX - w - 12;
+      var rightX = area.winX + area.winW + 12;
+      var leftX = area.winX - w - 12;
       if (rightX <= rightBound) { side = 1; x = rightX; }
       else if (leftX >= leftBound) { side = -1; x = leftX; }
       else { side = 1; x = Math.max(leftBound, Math.min(rightBound, rightX)); }
-      y = Math.max(topBound, Math.min(bottomBound, Math.round(st.winY + st.winH * 0.5 - h * 0.5)));
+      y = Math.max(topBound, Math.min(bottomBound, Math.round(area.winY + area.winH * 0.5 - h * 0.5)));
     }
 
-    stageRect = { x: x, y: y, w: w, h: h };
-    return ask(function (k) {
-      return k.stage.setOverlayBounds({ x: x, y: y, width: w, height: h });
+    return pushOverlayBounds(x, y, w, h);
+  }
+
+  function snapBackToCat() {
+    state.manualPos = null;
+    saveSoon();
+    ask(function (k) { return k.stage.getScreenState(); }).then(function (st) {
+      if (st) {
+        var area = normalizeStageScreen(st);
+        if (area) lastWin = { x: area.winX, y: area.winY };
+        placeBesideCat(st, true);
+      }
     });
+    toast('🧲 已重新贴靠在猫猫身旁');
+  }
+
+  function bindWindowDrag() {
+    function isBorderless() {
+      return Boolean(lastArea) && Math.abs(window.outerWidth - window.innerWidth) < 4 && Math.abs(window.outerHeight - window.innerHeight) < 4;
+    }
+    function readPt(e) {
+      if (isBorderless()) return { x: e.screenX, y: e.screenY };
+      return { x: e.clientX, y: e.clientY };
+    }
+    function endDrag(ev) {
+      clearTimeout(dragGuardTimer);
+      if (!dragState) return;
+      var g = dragState;
+      dragState = null;
+      app.classList.remove('is-dragging');
+      try {
+        if (g.node && g.node.hasPointerCapture && g.node.hasPointerCapture(g.id)) {
+          g.node.releasePointerCapture(g.id);
+        }
+      } catch (_) {}
+      if (g.moved) {
+        dragSuppressClickUntil = performance.now() + 260;
+        if (stageRect) {
+          state.manualPos = { x: stageRect.x, y: stageRect.y };
+          saveSoon();
+        }
+      }
+      void ev;
+    }
+    function armGuard() {
+      clearTimeout(dragGuardTimer);
+      dragGuardTimer = setTimeout(function () { endDrag(); }, 3500);
+    }
+
+    function attachHandle(node, ignoreSelector) {
+      if (!node) return;
+      node.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0 || suspended || busy) return;
+        if (ignoreSelector && e.target && e.target.closest(ignoreSelector)) return;
+        var origin = stageRect || (state.manualPos ? { x: state.manualPos.x, y: state.manualPos.y, w: isTicker ? TICKER_W : FULL_W, h: isTicker ? TICKER_H : FULL_H } : null);
+        if (!origin) {
+          ask(function (k) { return k.stage.getScreenState(); }).then(function (st) {
+            if (st) placeBesideCat(st, false);
+          });
+          return;
+        }
+        dragState = {
+          node: node,
+          id: e.pointerId,
+          start: readPt(e),
+          fromX: origin.x,
+          fromY: origin.y,
+          w: isTicker ? TICKER_W : FULL_W,
+          h: isTicker ? TICKER_H : FULL_H,
+          moved: false
+        };
+        armGuard();
+        try { node.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      node.addEventListener('pointermove', function (e) {
+        if (!dragState || e.pointerId !== dragState.id) return;
+        if (!e.buttons) { endDrag(e); return; }
+        armGuard();
+        var pt = readPt(e);
+        var dx = pt.x - dragState.start.x;
+        var dy = pt.y - dragState.start.y;
+        if (!dragState.moved && Math.hypot(dx, dy) < 5) return;
+        if (!dragState.moved) {
+          dragState.moved = true;
+          app.classList.add('is-dragging');
+        }
+        var clamped = clampOverlayPos(dragState.fromX + dx, dragState.fromY + dy, dragState.w, dragState.h, lastArea);
+        pushOverlayBounds(clamped.x, clamped.y, dragState.w, dragState.h);
+      });
+
+      node.addEventListener('pointerup', endDrag);
+      node.addEventListener('pointercancel', endDrag);
+      node.addEventListener('lostpointercapture', endDrag);
+    }
+
+    // 主卡片整个顶部栏空白区 + 品牌胶囊（拖 >5px 移窗，轻点仍切换词书）均可拖动；双击顶部栏贴回猫旁
+    var topbar = document.querySelector('#shell-main .topbar');
+    attachHandle(topbar, '.tool-btn');
+    if (topbar) {
+      topbar.addEventListener('dblclick', function (e) {
+        if (e.target && e.target.closest('button')) return;
+        snapBackToCat();
+      });
+    }
+
+    // 摸鱼词条主区域可自由拖动；双击词条贴回猫旁
+    var tickerMain = document.querySelector('#shell-ticker .ticker-main');
+    attachHandle(tickerMain, 'button');
+    if (tickerMain) {
+      tickerMain.addEventListener('dblclick', function () {
+        snapBackToCat();
+      });
+    }
+
+    window.addEventListener('blur', function () { endDrag(); });
   }
 
   function pollStage() {
-    if (suspended) return;
+    if (suspended || dragState) return;
     ask(function (k) { return k.stage.getScreenState(); }).then(function (st) {
-      if (!st || suspended) return;
+      if (!st || suspended || dragState) return;
+      var area = normalizeStageScreen(st);
+      if (!area) return;
+      lastArea = area;
       if (busy && stageRect) {
         // 检查鼠标是否停在唤醒胶囊区域 (顶部 42px)
-        var inHot = st.cursorX >= stageRect.x && st.cursorX <= stageRect.x + 270 &&
-                    st.cursorY >= stageRect.y && st.cursorY <= stageRect.y + 42;
+        var inHot = area.cursorX >= stageRect.x && area.cursorX <= stageRect.x + 270 &&
+                    area.cursorY >= stageRect.y && area.cursorY <= stageRect.y + 42;
         if (inHot) {
           if (!busyHoverStart) busyHoverStart = performance.now();
           else if (performance.now() - busyHoverStart >= 750) {
@@ -694,15 +875,15 @@
         }
         return;
       }
-      if (!lastWin || Math.abs(st.winX - lastWin.x) > 10 || Math.abs(st.winY - lastWin.y) > 10) {
-        lastWin = { x: st.winX, y: st.winY };
-        placeBesideCat(st);
+      if (!state.manualPos && (!lastWin || Math.abs(area.winX - lastWin.x) > 10 || Math.abs(area.winY - lastWin.y) > 10)) {
+        lastWin = { x: area.winX, y: area.winY };
+        placeBesideCat(st, false);
       }
       if (!mood && stageRect) {
         var cx = stageRect.x + stageRect.w * 0.5;
         var cy = stageRect.y + stageRect.h * 0.4;
-        var nx = Math.max(-1, Math.min(1, (st.cursorX - cx) / 340));
-        var ny = Math.max(-1, Math.min(1, -(st.cursorY - cy) / 280));
+        var nx = Math.max(-1, Math.min(1, (area.cursorX - cx) / 340));
+        var ny = Math.max(-1, Math.min(1, -(area.cursorY - cy) / 280));
         ask(function (k) { return k.pet.setLookAt(nx, ny); });
       }
     });
@@ -1765,8 +1946,9 @@
       $('shell-main').hidden = isTicker;
       $('shell-ticker').hidden = !isTicker;
       if (st) {
-        lastWin = { x: st.winX, y: st.winY };
-        placeBesideCat(st);
+        var normArea = normalizeStageScreen(st);
+        if (normArea) lastWin = { x: normArea.winX, y: normArea.winY };
+        placeBesideCat(st, false);
       }
       clearInterval(pollTimer);
       pollTimer = setInterval(pollStage, 260);
@@ -1813,7 +1995,11 @@
   /* ---------- DOM & 键盘事件 ---------- */
   function bindUI() {
     // 顶栏按钮
-    $('btn-deck-pill').addEventListener('click', function () { switchView(activeView === 'setup' ? 'study' : 'setup'); });
+    bindWindowDrag();
+    $('btn-deck-pill').addEventListener('click', function () {
+      if (performance.now() < dragSuppressClickUntil) return;
+      switchView(activeView === 'setup' ? 'study' : 'setup');
+    });
     $('btn-to-ticker').addEventListener('click', function () { setTickerMode(true); });
     $('btn-to-atlas').addEventListener('click', function () { switchView(activeView === 'atlas' ? 'study' : 'atlas'); });
     $('btn-to-report').addEventListener('click', function () { switchView(activeView === 'report' ? 'study' : 'report'); });

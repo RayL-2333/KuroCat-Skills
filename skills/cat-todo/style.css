@@ -1,0 +1,1873 @@
+/* ==========================================================================
+   喵喵手账待办 · Meow Stationery Todo (Option C: Hobonichi Dot-Grid & Washi)
+   100% Offline CSP Safe · Zero External Fonts or Images
+   ========================================================================== */
+
+:root {
+  --oat-bg: #f3ede2;
+  --oat-bg-deep: #ebe3d5;
+  --paper-bg: #fcf8f0;
+  --paper-dot: #e2d4bf;
+  --paper-border: #e5d5be;
+  --paper-border-inner: rgba(255, 253, 248, 0.85);
+  --paper-shadow: 0 14px 32px rgba(96, 70, 44, 0.11), 0 3px 8px rgba(96, 70, 44, 0.06);
+
+  --ink-title: #543e2d;
+  --ink-body: #423326;
+  --ink-sub: #8a735d;
+  --ink-muted: #a6927d;
+
+  --pill-sand-bg: #efe4d4;
+  --pill-sand-ink: #6e5541;
+  --caramel: #c8965d;
+  --caramel-hover: #b8844b;
+  --caramel-deep: #9c6a38;
+  --honey-active: #c8924f;
+  --dashed-slot: #d9c6ad;
+
+  --matcha-bg: #e7f2de;
+  --matcha-pill-bg: #d4e5c7;
+  --matcha-pill-ink: #516444;
+  --matcha-ring: #9fb28e;
+  --matcha-tape: #bdd5a8;
+
+  --apricot-bg: #fef0d8;
+  --apricot-pill-bg: #f4ddb6;
+  --apricot-pill-ink: #82633a;
+  --apricot-ring: #d0b286;
+  --apricot-tape: #f0cf99;
+
+  --sakura-bg: #fce5e8;
+  --sakura-pill-bg: #f7cfd6;
+  --sakura-pill-ink: #91505b;
+  --sakura-ring: #d2a2aa;
+  --sakura-tape: #f3bac3;
+
+  --sky-bg: #e2eff9;
+  --sky-pill-bg: #cde0ef;
+  --sky-pill-ink: #5d748a;
+  --sky-ring: #9eb9d0;
+  --sky-tape: #b0cde7;
+
+  --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: var(--ink-body);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  background-color: var(--oat-bg);
+  /* Subtle woven oat-linen stationery table texture (100% pure CSS, zero external assets) */
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 245, 0.55) 0%, rgba(235, 226, 211, 0.28) 72%, rgba(220, 208, 189, 0.34) 100%),
+    repeating-linear-gradient(0deg, rgba(164, 142, 114, 0.032) 0px, rgba(164, 142, 114, 0.032) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(164, 142, 114, 0.032) 0px, rgba(164, 142, 114, 0.032) 1px, transparent 1px, transparent 4px);
+}
+
+/* ==========================================================================
+   Outer Stage & Notebook Shell
+   ========================================================================== */
+
+.desk-stage {
+  width: 100%;
+  height: 100%;
+  padding: 96px 16px 12px;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+
+.notebook-shell {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+/* ==========================================================================
+   True 3-Layer Peeking Character Depth:
+     z-index 1  : Head / upper body BEHIND the notebook card
+     z-index 5  : .notebook-card opaque dot-grid paper (naturally hides torso!)
+     z-index 12 : Snug paws gripping OVER the front top edge of the card
+     z-index 14 : Invisible interactive pet hit-button + floating particles
+   ========================================================================== */
+
+.peeker-head-layer {
+  position: absolute;
+  top: -96px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 224px;
+  height: 132px;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.peeker-bob {
+  position: relative;
+  width: 224px;
+  height: 132px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: center 75%;
+  animation: peekerBreathe 3.2s ease-in-out infinite;
+}
+
+.notebook-shell.is-happy .peeker-bob {
+  animation: peekerHappy 0.56s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+}
+
+.notebook-shell.is-cheer .peeker-bob {
+  animation: peekerCheer 0.72s cubic-bezier(0.22, 1.38, 0.36, 1) both;
+}
+
+.peeker-figure {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Built-in iconic KuroCat plush SVG fallback (chin/collar rests right on paper rim) */
+.peeker-svg {
+  width: 104px;
+  height: 74px;
+  display: block;
+  overflow: visible;
+  transform: translateY(-28px);
+  filter: drop-shadow(0 4px 6px rgba(52, 38, 26, 0.16));
+}
+
+/* Live 3D / 2D portrait tucked naturally BEHIND the top edge of .notebook-card! */
+.peeker-photo-clip {
+  position: relative;
+  width: 136px;
+  height: 108px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: visible;
+}
+
+.peeker-photo-img {
+  display: block;
+  width: auto;
+  height: var(--peeker-h, 88px);
+  max-width: 122px;
+  object-fit: contain;
+  object-position: center bottom;
+  /* Positive translateY shifts lower chest/belly cleanly behind .notebook-card (card top is 34px up from bottom of 112px layer) */
+  transform: translateY(var(--peeker-shift-y, -18px));
+  /* Crisp Japanese stationery die-cut white outline + gentle drop shadow */
+  filter:
+    drop-shadow(1.3px 0 0 rgba(255, 253, 248, 0.96))
+    drop-shadow(-1.3px 0 0 rgba(255, 253, 248, 0.96))
+    drop-shadow(0 -1.3px 0 rgba(255, 253, 248, 0.96))
+    drop-shadow(0 1px 0 rgba(255, 253, 248, 0.92))
+    drop-shadow(0 4px 7px rgba(84, 62, 45, 0.16));
+  pointer-events: none;
+}
+
+/* Over-paper snug paws layer (hooks right across the front top border of .notebook-card!) */
+.peeker-paws-layer {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 104px;
+  height: 20px;
+  z-index: 12;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.peeker-paws {
+  width: 86px;
+  height: 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 3px;
+}
+
+.peeker-paws.is-wide {
+  width: 88px;
+  padding: 0 2px;
+}
+
+.peeker-paws.is-perched {
+  justify-content: center;
+  padding: 0;
+}
+
+.peeker-paw-svg {
+  width: 21px;
+  height: 13px;
+  display: block;
+  filter: drop-shadow(0 2px 2.5px rgba(58, 40, 26, 0.24));
+  transition: transform 0.22s ease;
+}
+
+.notebook-shell.is-happy .peeker-paw-svg,
+.notebook-shell.is-cheer .peeker-paw-svg,
+.notebook-shell.is-happy .peeker-paw-img-slot,
+.notebook-shell.is-cheer .peeker-paw-img-slot {
+  transform: translateY(-1.5px) scale(1.06);
+}
+
+/* Snug sleek gripping paw tips from real pawDataUrl (undistorted bottom paw pad/hand) */
+.peeker-paw-img-slot {
+  width: 20px;
+  height: 14px;
+  border-radius: 9px 9px 10px 10px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: transform 0.22s ease;
+  filter:
+    drop-shadow(0 0 1px rgba(255, 253, 248, 0.92))
+    drop-shadow(0 2px 2.8px rgba(58, 40, 24, 0.24));
+}
+
+.peeker-paw-img-slot.is-left {
+  transform: rotate(-8deg) scaleX(-1);
+}
+
+.peeker-paw-img-slot.is-right {
+  transform: rotate(8deg);
+}
+
+.peeker-paw-img {
+  width: 19px;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+/* Subtle perched contact shadow for non-cat 3D/2D characters without pawDataUrl */
+.peeker-perch-rim {
+  width: 58px;
+  height: 5px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(108, 82, 58, 0.2) 0%, rgba(108, 82, 58, 0) 74%);
+  transform: translateY(-4px);
+}
+
+/* Invisible interactive click/focus target over the peeking character */
+.peeker-hit {
+  position: absolute;
+  top: -94px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 148px;
+  height: 102px;
+  z-index: 14;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  outline: none;
+  border-radius: 20px;
+}
+
+.peeker-hit:focus-visible {
+  box-shadow: 0 0 0 2px rgba(200, 146, 79, 0.55);
+}
+
+/* Floating reaction particles above the peeker */
+.peeker-particles {
+  position: absolute;
+  top: -86px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 76px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.peeker-spark {
+  position: absolute;
+  font-size: 13px;
+  line-height: 1;
+  animation: floatSpark 0.88s cubic-bezier(0.18, 0.89, 0.32, 1.15) forwards;
+}
+
+@keyframes peekerBreathe {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-2px) scaleY(1.018); }
+}
+
+@keyframes peekerHappy {
+  0% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(2px) scale(1.06, 0.93); }
+  55% { transform: translateY(-7px) scale(0.97, 1.05); }
+  80% { transform: translateY(-1px) scale(1.02, 0.99); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes peekerCheer {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  22% { transform: translateY(2px) scale(1.07, 0.92); }
+  48% { transform: translateY(-9px) rotate(-3deg) scale(1.02, 1.06); }
+  70% { transform: translateY(-5px) rotate(3deg) scale(1.01, 1.03); }
+  100% { transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+@keyframes floatSpark {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.5); }
+  22% { opacity: 1; transform: translate(-50%, -4px) scale(1.12); }
+  100% { opacity: 0; transform: translate(var(--dx, -50%), -28px) scale(0.85); }
+}
+
+/* ==========================================================================
+   Hobonichi Dot-Grid Paper Card
+   ========================================================================== */
+
+.notebook-card {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--paper-bg);
+  background-image: radial-gradient(var(--paper-dot) 1.2px, transparent 1.2px);
+  background-size: 14px 14px;
+  background-position: 7px 7px;
+  border: 1.5px solid var(--paper-border);
+  border-radius: 22px;
+  box-shadow: var(--paper-shadow), inset 0 1px 0 var(--paper-border-inner);
+  overflow: hidden;
+  z-index: 5;
+}
+
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -10px;
+  width: 7px;
+  height: 10px;
+  border-radius: 2px;
+  opacity: 0.92;
+  animation: confettiDrop var(--dur, 1.4s) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes confettiDrop {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.7);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 16px), 290px) rotate(var(--rot, 240deg)) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Header: Title + Date Pill + 5-Circle Paw Stamps
+   ========================================================================== */
+
+.nb-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 18px 8px;
+}
+
+.nb-title-col {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.nb-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--ink-title);
+}
+
+.nb-meta-row {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.date-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--pill-sand-bg);
+  color: var(--pill-sand-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.companion-sub {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 132px;
+}
+
+.nb-progress-col {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.paw-stamps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.paw-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.4px solid #d5c3ad;
+  background: rgba(255, 252, 245, 0.72);
+  color: transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.25s ease;
+}
+
+.paw-dot.is-stamped {
+  border-color: #b8824b;
+  background: #fbf2e4;
+  color: #b47c44;
+  box-shadow: inset 0 0 0 1px rgba(184, 130, 75, 0.18);
+}
+
+.paw-dot.is-popping {
+  animation: stampPop 0.42s cubic-bezier(0.22, 1.45, 0.36, 1) both;
+}
+
+.paw-dot svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+@keyframes stampPop {
+  0% { transform: scale(0.55) rotate(-18deg); }
+  55% { transform: scale(1.24) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.progress-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.progress-fraction {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.sfx-btn {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.sfx-btn:hover {
+  background: rgba(200, 150, 93, 0.14);
+  color: var(--ink-title);
+}
+
+.sfx-btn.is-muted {
+  color: #bfb09e;
+}
+
+.sfx-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ==========================================================================
+   Status Banners (Overdue Carry-Over & All-Done Celebration)
+   ========================================================================== */
+
+.status-banner {
+  flex: 0 0 auto;
+  margin: 0 18px 9px;
+  padding: 7px 11px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-banner[hidden] {
+  display: none;
+}
+
+.banner-overdue {
+  background: #fdf2dc;
+  border: 1px solid #ebd1a3;
+  color: #825d2d;
+}
+
+.banner-btn {
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: inherit;
+  background: var(--caramel);
+  color: #fffdf8;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.banner-btn:hover {
+  background: var(--caramel-hover);
+}
+
+.banner-btn:active {
+  transform: scale(0.96);
+}
+
+.banner-celebrate {
+  background: linear-gradient(90deg, #f8efd6 0%, #f5f3dc 50%, #fbe9ec 100%);
+  border: 1px solid #e7d4b3;
+  color: #775534;
+  justify-content: center;
+  animation: bannerFadeIn 0.34s ease both;
+}
+
+@keyframes bannerFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   Quick-Add Dashed Slot & Expandable Options Strip
+   ========================================================================== */
+
+.quick-add-wrap {
+  flex: 0 0 auto;
+  padding: 0 18px 8px;
+}
+
+.quick-add-wrap[hidden] {
+  display: none;
+}
+
+.quick-add-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 7px 6px 10px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--dashed-slot);
+  background: rgba(252, 248, 240, 0.78);
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.quick-add-box:focus-within {
+  border-color: var(--caramel);
+  border-style: solid;
+  background: #fffdf9;
+  box-shadow: 0 3px 10px rgba(176, 132, 82, 0.12);
+}
+
+.tag-cycle-btn {
+  position: relative;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #9e8872;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.tag-cycle-btn:hover {
+  background: rgba(200, 150, 93, 0.14);
+  color: var(--ink-title);
+}
+
+.tag-cycle-btn:active {
+  transform: scale(0.92);
+}
+
+.tag-icon-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tag-cycle-dot {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.3px solid var(--paper-bg);
+  background: #87ab6c;
+  transition: background-color 0.18s ease;
+}
+
+.quick-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-body);
+  padding: 3px 0;
+}
+
+.quick-input::placeholder {
+  color: #ad9a85;
+}
+
+.quick-add-btn {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: var(--caramel);
+  color: #fffdf9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(176, 126, 70, 0.28);
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.quick-add-btn:hover {
+  background: var(--caramel-hover);
+}
+
+.quick-add-btn:active {
+  transform: scale(0.92);
+}
+
+.quick-add-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Expandable inline options strip */
+.quick-options {
+  margin-top: 7px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(246, 238, 224, 0.84);
+  border: 1px solid #e6d7c1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  animation: bannerFadeIn 0.2s ease both;
+}
+
+.quick-options[hidden] {
+  display: none;
+}
+
+.opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.opt-tags {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.opt-chip {
+  border: 1px solid #dfd0ba;
+  background: #fdf9f1;
+  color: #745c46;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.opt-chip:hover {
+  border-color: var(--caramel);
+}
+
+.opt-chip.is-active {
+  background: var(--caramel);
+  border-color: var(--caramel);
+  color: #fffdf8;
+}
+
+.opt-washis {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.washi-swatch {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(130, 104, 74, 0.24);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.washi-swatch.is-matcha { background: #c1daac; }
+.washi-swatch.is-apricot { background: #f3d29c; }
+.washi-swatch.is-sakura { background: #f5bcc5; }
+.washi-swatch.is-sky { background: #b2d0ea; }
+
+.washi-swatch.is-active {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px var(--caramel-deep);
+}
+
+.opt-dates {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.opt-date-custom-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.opt-date-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.opt-time-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #dfd0ba;
+  background: #fdf9f1;
+  color: #745c46;
+  font-size: 11px;
+}
+
+.opt-clock-svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  color: #9b8269;
+}
+
+.opt-time-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-body);
+  width: 56px;
+  padding: 0;
+}
+
+/* ==========================================================================
+   Done Tab Toolbar (Streak + Clear Completed)
+   ========================================================================== */
+
+.done-toolbar {
+  flex: 0 0 auto;
+  margin: 0 18px 10px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(242, 232, 217, 0.72);
+  border: 1px solid #e4d4be;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.done-toolbar[hidden] {
+  display: none;
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #755336;
+}
+
+.clear-done-btn {
+  border: 1px solid #dbc6ab;
+  background: #fffcf6;
+  color: #886c51;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.clear-done-btn:hover {
+  border-color: #d08c7a;
+  color: #a94e3f;
+  background: #fff4f1;
+}
+
+.clear-done-btn.is-confirm {
+  background: #c96858;
+  border-color: #c96858;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Task Scroll Area & Washi-Tape Sticky Note Cards
+   ========================================================================== */
+
+.task-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 18px 10px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(188, 162, 130, 0.36) transparent;
+}
+
+.task-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.task-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.task-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.task-scroll::-webkit-scrollbar-thumb {
+  background: rgba(188, 162, 130, 0.36);
+  border-radius: 999px;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 2px;
+  padding: 0 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-sub);
+  letter-spacing: 0.03em;
+}
+
+.group-heading:first-child {
+  margin-top: 0;
+}
+
+.group-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+/* Sticky Note Card */
+.task-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 8.5px 12px 8.5px 16px;
+  border-radius: 13px;
+  background: var(--matcha-bg);
+  box-shadow: 0 2px 7px rgba(96, 72, 46, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+}
+
+.task-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(96, 72, 46, 0.105), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.task-card.is-entering {
+  animation: cardSlideIn 0.28s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+@keyframes cardSlideIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.task-card.washi-matcha {
+  background: var(--matcha-bg);
+  --card-ring: var(--matcha-ring);
+  --card-pill-bg: var(--matcha-pill-bg);
+  --card-pill-ink: var(--matcha-pill-ink);
+}
+
+.task-card.washi-apricot {
+  background: var(--apricot-bg);
+  --card-ring: var(--apricot-ring);
+  --card-pill-bg: var(--apricot-pill-bg);
+  --card-pill-ink: var(--apricot-pill-ink);
+}
+
+.task-card.washi-sakura {
+  background: var(--sakura-bg);
+  --card-ring: var(--sakura-ring);
+  --card-pill-bg: var(--sakura-pill-bg);
+  --card-pill-ink: var(--sakura-pill-ink);
+}
+
+.task-card.washi-sky {
+  background: var(--sky-bg);
+  --card-ring: var(--sky-ring);
+  --card-pill-bg: var(--sky-pill-bg);
+  --card-pill-ink: var(--sky-pill-ink);
+}
+
+/* Patterned Washi-Tape Strip peeking over the left edge (1:1 Option C signature!) */
+.washi-strip {
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 36px;
+  pointer-events: none;
+  opacity: 0.92;
+  /* Authentic serrated masking-tape torn top & bottom edges */
+  clip-path: polygon(
+    0% 5%, 18% 0%, 36% 5%, 54% 0%, 72% 5%, 90% 0%, 100% 4%,
+    100% 95%, 86% 100%, 68% 95%, 50% 100%, 32% 95%, 14% 100%, 0% 96%
+  );
+  box-shadow: 1px 1px 3px rgba(84, 62, 45, 0.14);
+}
+
+.task-card.washi-matcha .washi-strip {
+  background-color: var(--matcha-tape);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.36) 0px,
+    rgba(255, 255, 255, 0.36) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+.task-card.washi-apricot .washi-strip {
+  background-color: var(--apricot-tape);
+  background-image:
+    radial-gradient(rgba(255, 252, 244, 0.62) 1.5px, transparent 1.7px),
+    radial-gradient(rgba(255, 252, 244, 0.62) 1.5px, transparent 1.7px);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+}
+
+.task-card.washi-sakura .washi-strip {
+  background-color: var(--sakura-tape);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.38) 0px,
+    rgba(255, 255, 255, 0.38) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+.task-card.washi-sky .washi-strip {
+  background-color: var(--sky-tape);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.38) 0px,
+    rgba(255, 255, 255, 0.38) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+/* Hand-Drawn Round Checkbox -> Bouncy Cat-Paw Stamp Checkmark */
+.check-btn {
+  position: relative;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.8px solid var(--card-ring, #b5a38e);
+  background: rgba(255, 253, 248, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  color: #a87747;
+  transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.check-btn:hover {
+  transform: scale(1.08);
+  border-color: var(--caramel);
+}
+
+.task-card.is-done .check-btn {
+  border-color: #aa845c;
+  background: rgba(255, 252, 246, 0.88);
+}
+
+.check-btn.is-stamping {
+  animation: pawStampBounce 0.42s cubic-bezier(0.22, 1.5, 0.36, 1) both;
+}
+
+@keyframes pawStampBounce {
+  0% { transform: scale(0.7); }
+  45% { transform: scale(1.26) rotate(-10deg); }
+  75% { transform: scale(0.95) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.check-paw-svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+/* Floating particle on checkbox stamp */
+.stamp-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  font-size: 11px;
+  animation: miniBurst 0.65s cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+}
+
+@keyframes miniBurst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+  100% { opacity: 0; transform: translate(var(--bx, 12px), var(--by, -22px)) scale(1.05); }
+}
+
+/* Task Main Column */
+.task-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.task-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-body);
+  word-break: break-word;
+  cursor: text;
+  transition: color 0.18s ease;
+}
+
+.task-card.is-done .task-title {
+  color: #798997;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: rgba(121, 137, 151, 0.72);
+}
+
+.task-edit-input {
+  width: 100%;
+  border: 1.5px solid var(--caramel);
+  border-radius: 7px;
+  padding: 2px 7px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-body);
+  background: rgba(255, 253, 249, 0.94);
+  outline: none;
+}
+
+.task-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.task-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--card-pill-bg);
+  color: var(--card-pill-ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.task-card.is-done .task-pill {
+  background: rgba(188, 206, 222, 0.56);
+  color: #697d8e;
+}
+
+.task-pill.is-urgent {
+  background: #f9d1cc;
+  color: #a14138;
+}
+
+.task-pill.is-overdue {
+  background: #f9dbbd;
+  color: #9c5324;
+}
+
+/* Hover Quick Actions (Move Day / Delete) */
+.task-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+  margin-top: -1px;
+}
+
+.task-card:hover .task-actions,
+.task-card:focus-within .task-actions {
+  opacity: 1;
+}
+
+.task-act-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 7px;
+  background: rgba(255, 253, 248, 0.52);
+  color: #846f5a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.task-act-btn:hover {
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--ink-title);
+}
+
+.task-act-btn.is-del:hover {
+  background: #fde2de;
+  color: #b44335;
+}
+
+.task-act-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ==========================================================================
+   Empty State Stationery Illustration
+   ========================================================================== */
+
+.empty-state {
+  padding: 30px 16px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+.empty-svg {
+  width: 84px;
+  height: 68px;
+  opacity: 0.92;
+}
+
+.empty-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-sub);
+}
+
+.empty-sub {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Bottom 3-Tab Footer Bar (STRICTLY Today | Planned | Completed ONLY)
+   ========================================================================== */
+
+.tab-bar {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: stretch;
+  height: 45px;
+  background: rgba(253, 249, 241, 0.95);
+  border-top: 1px solid #ece0ce;
+  padding: 0 10px;
+}
+
+.tab-item {
+  position: relative;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8f7a66;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 0 6px;
+  transition: color 0.16s ease;
+}
+
+.tab-item:hover {
+  color: var(--ink-title);
+}
+
+.tab-item.is-active {
+  color: var(--honey-active);
+  font-weight: 700;
+}
+
+.tab-item.is-active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 54px;
+  height: 2.8px;
+  border-radius: 3px 3px 0 0;
+  background: var(--honey-active);
+}
+
+.tab-svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+/* ==========================================================================
+   Compact Responsive Polish (down to 350×500)
+   ========================================================================== */
+
+@media (max-width: 376px) {
+  .desk-stage {
+    padding: 62px 10px 10px;
+  }
+
+  .nb-header {
+    padding: 15px 14px 10px;
+  }
+
+  .nb-title {
+    font-size: 18px;
+  }
+
+  .quick-add-wrap {
+    padding: 0 14px 9px;
+  }
+
+  .task-scroll {
+    padding: 2px 14px 10px 18px;
+  }
+
+  .paw-dot {
+    width: 18px;
+    height: 18px;
+  }
+
+  .companion-sub {
+    max-width: 96px;
+  }
+}
+
+@media (max-height: 540px) {
+  .desk-stage {
+    padding-top: 66px;
+    padding-bottom: 10px;
+  }
+
+  .peeker-head-layer {
+    top: -64px;
+  }
+
+  .peeker-hit {
+    top: -64px;
+    height: 70px;
+  }
+
+  .nb-header {
+    padding-top: 12px;
+    padding-bottom: 7px;
+  }
+
+  .task-card {
+    padding: 8px 11px 8px 15px;
+  }
+}
+
+/* ==========================================================================
+   v1.1.0 Additions: Toast, Repeat Row, Pin & Drag-Drop, Treat Drop,
+   Monthly Paw Calendar & Export Poster Modal (100% Hobonichi Stationery Style)
+   ========================================================================== */
+
+.nb-toast {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  max-width: calc(100% - 32px);
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(68, 50, 35, 0.92);
+  color: #fff8ee;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 16px rgba(56, 38, 22, 0.22);
+  animation: toastPop 0.22s ease both;
+}
+
+.nb-toast[hidden] {
+  display: none;
+}
+
+@keyframes toastPop {
+  from { opacity: 0; transform: translate(-50%, -6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.banner-btn-treat {
+  background: #d97c43;
+  color: #fffdf8;
+  border-color: #c86d35;
+}
+
+.banner-btn-treat:hover {
+  background: #c56a33;
+}
+
+.opt-row-repeat {
+  padding-top: 2px;
+  border-top: 1px dashed rgba(217, 198, 173, 0.65);
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.opt-repeat-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-sub);
+  flex: 0 0 auto;
+}
+
+.opt-repeats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Pinned MIT Sticky Note Card & Drag-and-Drop */
+.task-card.is-pinned {
+  box-shadow: 0 3px 10px rgba(196, 138, 62, 0.16), inset 0 0 0 1.4px rgba(214, 158, 76, 0.52);
+}
+
+.task-card.is-draggable {
+  cursor: grab;
+}
+
+.task-card.is-dragging {
+  opacity: 0.48;
+  transform: scale(0.98);
+  cursor: grabbing;
+}
+
+.task-card.is-drag-over {
+  box-shadow: 0 -2.5px 0 0 #c8924f, 0 4px 12px rgba(196, 138, 62, 0.18);
+}
+
+.task-pill.is-pinned-pill {
+  background: #f9e4b4;
+  color: #8c5c19;
+}
+
+.task-pill.is-repeat {
+  background: rgba(255, 252, 245, 0.78);
+  color: #6f5a44;
+  border: 1px solid rgba(196, 172, 142, 0.42);
+}
+
+.task-pill.is-reminder {
+  background: #fbe6c6;
+  color: #8a551c;
+}
+
+.task-act-btn.is-pin-active {
+  color: #c98628;
+  background: rgba(255, 244, 214, 0.92);
+}
+
+.task-card.is-pinned .task-actions {
+  opacity: 0.88;
+}
+
+/* Monthly Paw-Stamp Calendar (Completed Tab) */
+.done-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cal-toggle-btn {
+  border: 1px solid #dbc6ab;
+  background: #fffcf6;
+  color: #775a3e;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cal-toggle-btn:hover,
+.cal-toggle-btn.is-open {
+  border-color: var(--caramel);
+  background: #f8ecd9;
+  color: var(--ink-title);
+}
+
+.month-cal-wrap {
+  margin: 0 18px 8px;
+  padding: 8px 10px 7px;
+  border-radius: 12px;
+  background: rgba(255, 252, 245, 0.86);
+  border: 1px solid #e7d8c3;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.month-cal-wrap[hidden] {
+  display: none;
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.cal-month-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-title);
+}
+
+.cal-nav-btn {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #e4d4be;
+  border-radius: 7px;
+  background: #fffcf7;
+  color: #7b6047;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-nav-btn:hover {
+  border-color: var(--caramel);
+  background: #f6e7cf;
+}
+
+.cal-weekdays,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.cal-weekdays {
+  margin-bottom: 3px;
+}
+
+.cal-wd {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.cal-cell {
+  position: relative;
+  height: 25px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-sub);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.14s ease;
+}
+
+.cal-cell.is-empty {
+  pointer-events: none;
+}
+
+.cal-cell:hover:not(.is-empty) {
+  background: rgba(235, 221, 200, 0.55);
+}
+
+.cal-cell.is-partial {
+  background: #f6e6cd;
+  color: #7d542d;
+}
+
+.cal-cell.is-all-done {
+  background: linear-gradient(135deg, #fbe4a4, #f4c868);
+  color: #6b4312;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.cal-cell.is-today {
+  border-color: var(--caramel);
+}
+
+.cal-cell.is-selected {
+  border-color: #8f561f;
+  box-shadow: 0 0 0 1.5px rgba(200, 146, 79, 0.45);
+}
+
+.cal-cell-paw {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  font-size: 7.5px;
+  line-height: 1;
+  opacity: 0.88;
+}
+
+.cal-legend {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.cal-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.cal-dot.is-gold {
+  background: #f4c868;
+}
+
+.cal-dot.is-caramel {
+  background: #ead1ae;
+}
+
+.cal-filter-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #efe2ce;
+  color: #6e4f33;
+  font-weight: 600;
+}
+
+.cal-filter-pill[hidden] {
+  display: none;
+}
+
+.cal-filter-clear {
+  border: none;
+  background: #c8965d;
+  color: #fffdf8;
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* One-Click Export Journal Poster & Markdown Sheet */
+.export-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  background: rgba(64, 48, 34, 0.38);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.export-modal[hidden] {
+  display: none;
+}
+
+.export-sheet {
+  width: 100%;
+  max-height: 100%;
+  background: #fcf8f0;
+  border: 1.5px solid #e2d0b6;
+  border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(62, 42, 24, 0.24);
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.export-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.export-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-title);
+}
+
+.export-close {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 8px;
+  background: #efe4d4;
+  color: #6e5541;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.export-close:hover {
+  background: #e3d1b7;
+}
+
+.poster-preview-box {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 315px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ebe2d3;
+  border: 1px solid #dfd0ba;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.poster-preview-img {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 9px;
+  box-shadow: 0 6px 18px rgba(72, 50, 30, 0.16);
+  display: block;
+}
+
+.export-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.exp-btn {
+  border: 1px solid #dbc6aa;
+  background: #fffcf6;
+  color: #634933;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.exp-btn:hover {
+  border-color: var(--caramel);
+  background: #f9eedb;
+}
+
+.exp-btn.is-primary {
+  background: var(--caramel);
+  border-color: var(--caramel);
+  color: #fffdf8;
+}
+
+.exp-btn.is-primary:hover {
+  background: var(--caramel-hover);
+}
+
+.exp-btn.is-md {
+  grid-column: 1 / -1;
+  background: #f4ebe0;
+}

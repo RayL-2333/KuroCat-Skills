@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ielts-cat",
   "code": "KCS-IELTS-CAT",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 3,
   "minClientVersion": "5.2.7",
   "author": "KuroCat",

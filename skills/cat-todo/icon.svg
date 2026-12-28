@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg-oat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7f1e6"/>
+      <stop offset="100%" stop-color="#e8dcc8"/>
+    </linearGradient>
+    <linearGradient id="card-paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffdf7"/>
+      <stop offset="100%" stop-color="#f9f2e5"/>
+    </linearGradient>
+    <radialGradient id="kuro-plush" cx="44%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#27272f"/>
+      <stop offset="55%" stop-color="#18181d"/>
+      <stop offset="100%" stop-color="#121216"/>
+    </radialGradient>
+  </defs>
+  <!-- Warm oat linen tile -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg-oat)" stroke="#dfd0ba" stroke-width="3"/>
+
+  <!-- Iconic KuroCat peeking over the top edge (plush black, huge chartreuse eyes, red collar & gold bell) -->
+  <g transform="translate(64, 34)">
+    <!-- Ears with subtle dark charcoal inner shade (NO pink triangles) -->
+    <path d="M-21 6 Q-24 -12 -18 -15 Q-14 -16 -6 -6 Z" fill="#16161a"/>
+    <path d="M21 6 Q24 -12 18 -15 Q14 -16 6 -6 Z" fill="#16161a"/>
+    <path d="M-18 1 Q-19 -9 -16 -11 Q-13 -11 -9 -5 Z" fill="#26262f"/>
+    <path d="M18 1 Q19 -9 16 -11 Q13 -11 9 -5 Z" fill="#26262f"/>
+    <!-- Chubby matte plush black head -->
+    <path d="M-23 11 C-24 -3 -16 -11 0 -11 C16 -11 24 -3 23 11 Z" fill="url(#kuro-plush)"/>
+    <!-- Huge iconic slightly-tilted oval chartreuse-yellow eyes + large vertical oval black pupils -->
+    <g transform="translate(-9.2, 0.2) rotate(-9)">
+      <ellipse cx="0" cy="0" rx="6.5" ry="5.5" fill="#d9f026"/>
+      <ellipse cx="0.6" cy="0.2" rx="2.9" ry="4.3" fill="#0d0e11"/>
+    </g>
+    <g transform="translate(9.2, 0.2) rotate(9)">
+      <ellipse cx="0" cy="0" rx="6.5" ry="5.5" fill="#d9f026"/>
+      <ellipse cx="-0.6" cy="0.2" rx="2.9" ry="4.3" fill="#0d0e11"/>
+    </g>
+    <!-- Delicate fine whiskers -->
+    <path d="M-19 4.5 L-28 3.6 M-19.5 6.8 L-28.5 6.8 M-19 9 L-27.5 10" stroke="#8e919a" stroke-width="0.95" stroke-linecap="round"/>
+    <path d="M19 4.5 L28 3.6 M19.5 6.8 L28.5 6.8 M19 9 L27.5 10" stroke="#8e919a" stroke-width="0.95" stroke-linecap="round"/>
+    <!-- Signature red collar + tiny gold bell -->
+    <path d="M-21 8.5 Q0 14.5 21 8.5" fill="none" stroke="#df4538" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="5.5" cy="12.6" r="2.5" fill="#f5c53b" stroke="#c89422" stroke-width="0.6"/>
+  </g>
+
+  <!-- Hobonichi dot-grid notebook card -->
+  <rect x="20" y="42" width="88" height="72" rx="14" fill="url(#card-paper)" stroke="#dfc9ad" stroke-width="2.5"/>
+  <g fill="#dfd1bc">
+    <circle cx="32" cy="51" r="1.2"/><circle cx="44" cy="51" r="1.2"/><circle cx="56" cy="51" r="1.2"/>
+    <circle cx="68" cy="51" r="1.2"/><circle cx="80" cy="51" r="1.2"/><circle cx="92" cy="51" r="1.2"/>
+  </g>
+
+  <!-- Sleek matte black velvet paws gripping top edge -->
+  <ellipse cx="45" cy="43.5" rx="7.2" ry="4.5" fill="#18181c"/>
+  <ellipse cx="83" cy="43.5" rx="7.2" ry="4.5" fill="#18181c"/>
+
+  <!-- Pastel washi-tape sticky note rows -->
+  <rect x="29" y="57" width="70" height="14" rx="5" fill="#e6f2dc"/>
+  <rect x="26" y="59" width="5.5" height="10" rx="1.2" fill="#b7d2a0"/>
+  <circle cx="38" cy="64" r="3.2" fill="none" stroke="#9ab285" stroke-width="1.5"/>
+  <rect x="46" y="62.2" width="38" height="3.6" rx="1.8" fill="#6b7f5a" opacity="0.65"/>
+
+  <rect x="29" y="75" width="70" height="14" rx="5" fill="#fef0d6"/>
+  <rect x="26" y="77" width="5.5" height="10" rx="1.2" fill="#efc98d"/>
+  <circle cx="38" cy="82" r="3.2" fill="none" stroke="#cfa976" stroke-width="1.5"/>
+  <rect x="46" y="80.2" width="32" height="3.6" rx="1.8" fill="#9a7545" opacity="0.6"/>
+
+  <rect x="29" y="93" width="70" height="14" rx="5" fill="#e2eff9"/>
+  <rect x="26" y="95" width="5.5" height="10" rx="1.2" fill="#adcce6"/>
+  <circle cx="38" cy="100" r="4.1" fill="#c7955e"/>
+  <circle cx="36.6" cy="98.8" r="0.88" fill="#fffdf7"/>
+  <circle cx="39.4" cy="98.8" r="0.88" fill="#fffdf7"/>
+  <ellipse cx="38" cy="101" rx="1.65" ry="1.25" fill="#fffdf7"/>
+  <rect x="46" y="98.2" width="35" height="3.4" rx="1.7" fill="#6a8197" opacity="0.52"/>
+</svg>
