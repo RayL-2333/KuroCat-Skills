@@ -1,0 +1,16 @@
+{
+  "id": "stealth-novel-reader",
+  "name": "摸鱼小说阅读器",
+  "version": "1.0.0",
+  "description": "纯本地透明悬浮 TXT 小说阅读器，支持 UTF-8/GBK 一键切换防乱码、章节目录搜索、进度记忆、移开隐身与 Esc 老板键。",
+  "author": "Ray2333",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "permissions": [],
+  "window": {
+    "width": 640,
+    "height": 280,
+    "transparent": true,
+    "resizable": true
+  }
+}
