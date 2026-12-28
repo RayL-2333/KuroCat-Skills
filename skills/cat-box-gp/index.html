@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>猫猫飞车 3D · 经典五大喵化赛道</title>
     <link rel="stylesheet" href="./style.css" />
   </head>
@@ -136,6 +136,7 @@
       <aside id="hud-tr" class="hud-tr">
         <div class="tr-toolbar">
           <button id="btn-invite" class="icon-btn accent-btn" type="button" hidden>📣 邀友</button>
+          <button id="btn-touch-toggle" class="icon-btn" type="button" hidden aria-pressed="true" title="开关触控按键">👆</button>
           <button id="btn-lobby" class="icon-btn" type="button" title="赛道大厅与 3D 车库">🏎️ 车库</button>
           <button id="btn-cam" class="icon-btn" type="button" title="切换视角 (V)">📷</button>
           <button id="btn-restart" class="icon-btn" type="button" title="重开本局">↻</button>
@@ -174,7 +175,7 @@
           <span id="tl-0" class="tl-lamp"></span>
           <span id="tl-1" class="tl-lamp"></span>
           <span id="tl-2" class="tl-lamp"></span>
-          <span class="tl-tip">亮绿按 <kbd>↑</kbd> 超级起步</span>
+          <span id="tl-tip" class="tl-tip">亮绿按 <kbd>↑</kbd> 超级起步</span>
         </div>
         <div id="countdown-el" class="countdown-el" hidden>3</div>
         <div id="trick-banner" class="trick-banner" hidden>⚡ CWW 超级喷!!</div>
@@ -209,6 +210,50 @@
         </button>
         <canvas id="gp-speedo" class="speedo-canvas" width="186" height="196"></canvas>
       </section>
+
+      <!-- QQ-SPEED MOBILE DUAL-THUMB TOUCH CONTROLS (Auto-shown on touch/Android/coarse-pointer devices during countdown/racing) -->
+      <div id="touch-controls" class="touch-controls" hidden aria-label="触控驾驶按键">
+        <!-- Bottom-Left: Reset Pill + Unified Slide-Track Dual-Button Steering Pad -->
+        <div class="touch-left-zone">
+          <button id="touch-reset" class="touch-sub-btn touch-reset-btn" type="button" aria-label="赛道复位">
+            <span class="tbtn-ico">↺</span>
+            <span class="tbtn-lbl">复位</span>
+          </button>
+          <div id="touch-steer-pad" class="touch-steer-pad" role="group" aria-label="左右转向（支持拇指滑动切换）">
+            <div id="touch-left" class="touch-steer-btn is-left" aria-label="左转">
+              <span class="steer-arrow">◀</span>
+            </div>
+            <div class="touch-steer-divider" aria-hidden="true"></div>
+            <div id="touch-right" class="touch-steer-btn is-right" aria-label="右转">
+              <span class="steer-arrow">▶</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom-Right: Ergonomic QQ-Speed Mobile Thumb Arc (Drift / Mini-Boost / N2O-Item / Swap / Brake) -->
+        <div id="touch-action-pad" class="touch-action-pad" role="group" aria-label="漂移与喷射按键">
+          <button id="touch-brake" class="touch-sub-btn touch-brake-btn" type="button" aria-label="刹车">
+            <span class="tbtn-lbl">刹车</span>
+          </button>
+          <button id="touch-swap" class="touch-sub-btn touch-swap-btn" type="button" hidden aria-label="切换道具槽">
+            <span id="touch-swap-ico" class="tbtn-ico">⇄</span>
+            <span class="tbtn-lbl">换槽</span>
+          </button>
+          <button id="touch-n2o" class="touch-act-btn touch-n2o-btn is-idle" type="button" aria-label="释放氮气或道具">
+            <span id="touch-n2o-ico" class="tact-ico">⚡</span>
+            <span id="touch-n2o-lbl" class="tact-lbl">N₂O</span>
+            <span id="touch-n2o-badge" class="tact-badge" hidden>0</span>
+          </button>
+          <button id="touch-mini" class="touch-act-btn touch-mini-btn is-idle" type="button" aria-label="小喷或双喷">
+            <span id="touch-mini-ico" class="tact-ico">🔥</span>
+            <span id="touch-mini-lbl" class="tact-lbl">小喷</span>
+          </button>
+          <button id="touch-drift" class="touch-act-btn touch-drift-btn" type="button" aria-label="漂移">
+            <span class="tact-ico">💨</span>
+            <span class="tact-lbl">漂移</span>
+          </button>
+        </div>
+      </div>
 
       <!-- 3-TAB LOBBY + LIVE 3D GARAGE SHOWROOM + CLOUD LEADERBOARD -->
       <div id="lobby-overlay" class="overlay-backdrop">
@@ -293,9 +338,13 @@
                   <button id="opt-typing-n2o" class="assist-chip is-on" type="button" aria-pressed="true">⌨️ 打字助燃</button>
                   <button id="btn-lobby-invite" class="assist-chip is-invite" type="button" hidden>📣 邀友</button>
                 </div>
-                <div class="quick-tips-box">
+                <div class="quick-tips-box is-pc-tips">
                   <div><b>QQ飞车端游默认键位</b>：<b>↑</b> 加速/松按双喷 · <b>↓</b> 刹车 · <b>←/→</b> 转向 · <b>Shift</b> 漂移</div>
                   <div><b>Ctrl</b> 释放氮气/道具（<b>Ctrl+↑+↑</b> 触发 <b>⚡ CWW 四喷</b>）· <b>Alt</b> 换道具 · <b>M</b> 切歌 · <b>R</b> 复位 · <b>V</b> 视角</div>
+                </div>
+                <div class="quick-tips-box is-touch-tips">
+                  <div><b>QQ飞车手游双拇指触控</b>：自动油门已开启！左拇指 <b>◀/▶ 滑动转向</b>（不抬手拉车头）</div>
+                  <div>右拇指 <b>💨 漂移</b> → 松开亮金点 <b>🔥 小喷/双喷</b> · <b>⚡ N₂O + 小喷</b> 引爆 <b>CWW 四喷</b> · 道具赛点 <b>⇄ 换槽</b></div>
                 </div>
               </div>
             </div>
@@ -497,6 +546,7 @@
           </div>
           <div class="help-body">
             <ul class="help-list">
+              <li class="is-touch-help"><b>📱 手游双拇指触控</b>：比赛自动给油门！<b>左拇指</b>在 <b>◀ / ▶</b> 转向区左右滑动控弧/拉车头，上方 <b>↺ 复位</b> 一键回中；<b>右拇指</b>按住 <b>💨 漂移</b> 集满氮气，松开漂移后 <b>🔥 小喷</b> 亮金脉冲，依次点击 <b>⚡ N₂O</b> + <b>🔥 小喷</b> 即可轻松触发 <b>⚡ 460 km/h CWW 四喷</b>！亮绿灯点 <b>🔥 起步</b> 触发超级起步。</li>
               <li><b>↑ / ↓ / ← / →（兼容 W/S/A/D）</b>：纯正 QQ 飞车端游驾驶键位！按住 <b>↑</b> 踩油门加速，漂移出弯或跳台落地瞬间<b>松开再按 ↑</b> 触发 <b>🔥 小喷 / 双喷</b>；亮绿灯瞬间按 <b>↑</b> 触发超级起步！</li>
               <li><b>Shift（左/右 Shift）+ ←/→</b>：贴弯漂移，地面拉出真实双黑胎印、轮胎啸叫与三阶火花，并飞速集满底部 N2O 槽！</li>
               <li><b>Ctrl（左/右 Ctrl）</b>：QQ飞车端游原汁原味大喷/道具键！<b>竞速赛</b>释放蓝火 N2O（与小喷叠加即触发 <b>⚡ 460 km/h CWW / WCW 金虹四喷</b>）；<b>道具赛</b>发射主槽道具！</li>

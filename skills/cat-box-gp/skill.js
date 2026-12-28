@@ -458,8 +458,14 @@
     lobbyTab: 'race', // 'race' | 'online' | 'garage' | 'cloud'
     garageAutoSpin: true,
     garageDragging: false,
+    garagePointerId: null,
     garageLastX: 0,
     cloudReqSeq: 0,
+    hostPlatform: '',
+    touchUiActive: false,
+    touchUiOverride: null, // null = auto detect, true/false = manual toggle
+    seenTouchPointer: false,
+    touchPointers: { steer: null, drift: null, brake: null },
 
     records: {
       bestMs: 0,
@@ -1445,12 +1451,211 @@
     }
   }
 
-  function clearHeldKeys() {
+  function detectTouchUi() {
+    if (S.touchUiOverride !== null) return Boolean(S.touchUiOverride);
+    if (S.hostPlatform === 'android' || S.hostPlatform === 'ios') return true;
+    var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+    if (/Android|iPhone|iPad|iPod|Mobile|HarmonyOS|OpenHarmony/i.test(ua)) return true;
+    var coarse = false;
+    var anyCoarse = false;
+    var fineHover = false;
+    try {
+      if (window.matchMedia) {
+        coarse = window.matchMedia('(pointer: coarse)').matches;
+        anyCoarse = window.matchMedia('(any-pointer: coarse)').matches;
+        fineHover = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
+      }
+    } catch (e) {}
+    var hasTouch = ('ontouchstart' in window) || ((navigator.maxTouchPoints || 0) > 0);
+    var w = S.vpW || window.innerWidth || 960;
+    var h = S.vpH || window.innerHeight || 620;
+    var isCompactLandscapePhone = h <= 520 && w <= 1024;
+    if (coarse) return true;
+    if (S.seenTouchPointer) return true;
+    if ((hasTouch || anyCoarse) && (!fineHover || isCompactLandscapePhone)) return true;
+    return false;
+  }
+
+  function releaseAllTouchControls() {
+    S.touchPointers.steer = null;
+    S.touchPointers.drift = null;
+    S.touchPointers.brake = null;
     S.keys.left = false;
     S.keys.right = false;
-    S.keys.up = false;
     S.keys.down = false;
     S.keys.drift = false;
+    var ids = [
+      'touch-left',
+      'touch-right',
+      'touch-drift',
+      'touch-mini',
+      'touch-n2o',
+      'touch-brake',
+      'touch-swap',
+      'touch-reset',
+    ];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (el) el.classList.remove('is-pressed');
+    }
+  }
+
+  function syncTouchUiState() {
+    var nextActive = detectTouchUi();
+    S.touchUiActive = nextActive;
+    var app = $('gp-app');
+    if (app) app.classList.toggle('is-touch-ui', nextActive);
+
+    var toggleBtn = $('btn-touch-toggle');
+    if (toggleBtn) {
+      var showToggle = nextActive || S.touchUiOverride !== null;
+      toggleBtn.hidden = !showToggle;
+      toggleBtn.classList.toggle('is-on', nextActive);
+      toggleBtn.setAttribute('aria-pressed', String(nextActive));
+    }
+
+    var tlTip = $('tl-tip');
+    if (tlTip) {
+      tlTip.innerHTML = nextActive ? '亮绿点 🔥小喷 超级起步' : '亮绿按 <kbd>↑</kbd> 超级起步';
+    }
+
+    var gshPill = document.querySelector('#garage-stage-hint .gsh-pill');
+    if (gshPill) {
+      gshPill.textContent = nextActive
+        ? '👆 左侧单指拖动 360° 观赏 3D 战车'
+        : '🖱️ 左侧拖动 360° 旋转观赏 3D 战车与座舱车手';
+    }
+
+    if (!nextActive) {
+      releaseAllTouchControls();
+      if ($('touch-controls')) $('touch-controls').hidden = true;
+    }
+
+    if (typeof syncSettingsUi === 'function') {
+      syncSettingsUi();
+    }
+  }
+
+  function updateTouchControlsHud(local, isItemMode, canAirBoost, showMiniPrompt) {
+    var wrap = $('touch-controls');
+    if (!wrap) return;
+
+    var modalBlocking = Boolean(
+      ($('podium-overlay') && !$('podium-overlay').hidden) ||
+      ($('help-overlay') && !$('help-overlay').hidden)
+    );
+    var shouldShow = Boolean(
+      S.touchUiActive &&
+      S.race &&
+      (S.race.phase === 'countdown' || S.race.phase === 'racing') &&
+      !S.lobbyOpen &&
+      !modalBlocking
+    );
+
+    if (!shouldShow) {
+      if (!wrap.hidden) {
+        wrap.hidden = true;
+        releaseAllTouchControls();
+      }
+      return;
+    }
+
+    if (wrap.hidden) wrap.hidden = false;
+
+    // Drift glowing aura synced to actual drift state
+    var driftBtn = $('touch-drift');
+    if (driftBtn) {
+      driftBtn.classList.toggle('is-drifting', Boolean(local.drifting || S.keys.drift));
+    }
+
+    // Mini-Boost / Double-Boost / Air-Boost / Super-Start dynamic gold pulse
+    var isSuperStartReady = Boolean(
+      (S.race.phase === 'countdown' && S.race.countdown <= 0.55) ||
+      (S.race.phase === 'racing' && S.race.goBannerTimer > 0.72 && !S.race.superStartChecked)
+    );
+    var cwwReady = Boolean(showMiniPrompt && !isItemMode && (local.n2oTimer > 0.05 || local.n2oTanks >= 1));
+    var miniActive = Boolean(canAirBoost || showMiniPrompt || isSuperStartReady);
+
+    var miniBtn = $('touch-mini');
+    var miniIco = $('touch-mini-ico');
+    var miniLbl = $('touch-mini-lbl');
+    if (miniBtn) {
+      miniBtn.classList.toggle('is-ready', miniActive);
+      miniBtn.classList.toggle('is-cww', cwwReady);
+      miniBtn.classList.toggle('is-idle', !miniActive);
+    }
+    if (miniIco && miniLbl) {
+      if (canAirBoost) {
+        miniIco.textContent = '✈️';
+        miniLbl.textContent = '空喷!';
+      } else if (isSuperStartReady) {
+        miniIco.textContent = '🚀';
+        miniLbl.textContent = '起步!';
+      } else if (showMiniPrompt && local.n2oTimer > 0.05) {
+        miniIco.textContent = '⚡';
+        miniLbl.textContent = 'CWW!';
+      } else if (showMiniPrompt && local.miniBoostUsed >= 1) {
+        miniIco.textContent = '🔥';
+        miniLbl.textContent = '双喷!';
+      } else if (showMiniPrompt) {
+        miniIco.textContent = '🔥';
+        miniLbl.textContent = '小喷!';
+      } else {
+        miniIco.textContent = '🔥';
+        miniLbl.textContent = '小喷';
+      }
+    }
+
+    // N2O / Item Use button + Item Swap button
+    var n2oBtn = $('touch-n2o');
+    var n2oIco = $('touch-n2o-ico');
+    var n2oLbl = $('touch-n2o-lbl');
+    var n2oBadge = $('touch-n2o-badge');
+    var swapBtn = $('touch-swap');
+    var swapIco = $('touch-swap-ico');
+
+    if (isItemMode) {
+      var items = local.items || [];
+      var sp0 = items[0] ? E.ITEM_BY_ID[items[0]] : null;
+      var sp1 = items[1] ? E.ITEM_BY_ID[items[1]] : null;
+      if (n2oBtn) {
+        n2oBtn.classList.add('is-item-mode');
+        n2oBtn.classList.toggle('is-ready', Boolean(sp0));
+        n2oBtn.classList.remove('is-boosting');
+        n2oBtn.classList.toggle('is-idle', !sp0);
+      }
+      if (n2oIco) n2oIco.textContent = sp0 ? sp0.icon : '🎁';
+      if (n2oLbl) n2oLbl.textContent = sp0 ? sp0.name : '道具';
+      if (n2oBadge) {
+        n2oBadge.hidden = items.length < 2;
+        if (items.length >= 2) n2oBadge.textContent = String(items.length);
+      }
+      if (swapBtn) {
+        swapBtn.hidden = !sp1;
+        if (swapIco) swapIco.textContent = sp1 ? sp1.icon : '⇄';
+      }
+    } else {
+      var tanks = local.n2oTanks || 0;
+      var activeBoost = Boolean(local.n2oTimer > 0 || local.boostType === 'cww' || local.boostType === 'wcw');
+      if (n2oBtn) {
+        n2oBtn.classList.remove('is-item-mode');
+        n2oBtn.classList.toggle('is-ready', tanks >= 1 && !activeBoost);
+        n2oBtn.classList.toggle('is-boosting', activeBoost);
+        n2oBtn.classList.toggle('is-idle', tanks <= 0 && !activeBoost);
+      }
+      if (n2oIco) n2oIco.textContent = '⚡';
+      if (n2oLbl) n2oLbl.textContent = 'N₂O';
+      if (n2oBadge) {
+        n2oBadge.hidden = tanks <= 0;
+        if (tanks > 0) n2oBadge.textContent = String(tanks);
+      }
+      if (swapBtn) swapBtn.hidden = true;
+    }
+  }
+
+  function clearHeldKeys() {
+    releaseAllTouchControls();
+    S.keys.up = false;
     S.keys.ctrl = false;
   }
 
@@ -1534,7 +1739,16 @@
     $('trick-banner').hidden = true;
     $('missile-warn').hidden = true;
     setFeed(
-      '🏁 ' + mapSpec.name + ' · ' + (S.selectedMode === 'item' ? '道具赛：Ctrl 放道具 / Alt 换槽！' : '亮绿灯按 ↑ 超级起步 · Ctrl 释放 N2O！'),
+      '🏁 ' +
+        mapSpec.name +
+        ' · ' +
+        (S.touchUiActive
+          ? (S.selectedMode === 'item'
+              ? '道具赛：左拇指滑动转向 · 右拇指漂移/放道具！'
+              : '自动油门已开 · 亮绿灯点🔥起步 · 右拇指漂移/CWW四喷！')
+          : (S.selectedMode === 'item'
+              ? '道具赛：Ctrl 放道具 / Alt 换槽！'
+              : '亮绿灯按 ↑ 超级起步 · Ctrl 释放 N2O！')),
       3.0
     );
 
@@ -1585,6 +1799,7 @@
     S.trickTimer = 0;
     S.speedLineAlpha = 0;
     clearHeldKeys();
+    if ($('touch-controls')) $('touch-controls').hidden = true;
     clearFeed();
     $('trick-banner').hidden = true;
     $('missile-warn').hidden = true;
@@ -2305,9 +2520,12 @@
     }
     var gasBtn = $('opt-auto-gas');
     if (gasBtn) {
-      gasBtn.classList.toggle('is-on', S.autoThrottle);
-      gasBtn.setAttribute('aria-pressed', String(S.autoThrottle));
-      gasBtn.textContent = S.autoThrottle ? '✓ 自动油门' : '🎮 端游手动油门';
+      var effectiveAutoGas = S.touchUiActive || S.autoThrottle;
+      gasBtn.classList.toggle('is-on', effectiveAutoGas);
+      gasBtn.setAttribute('aria-pressed', String(effectiveAutoGas));
+      gasBtn.textContent = S.touchUiActive
+        ? '✓ 触控自动油门'
+        : (S.autoThrottle ? '✓ 自动油门' : '🎮 端游手动油门');
     }
     var typeBtn = $('opt-typing-n2o');
     if (typeBtn) {
@@ -3757,6 +3975,9 @@
     if ($('kh-reset')) $('kh-reset').classList.toggle('is-lit', S.resetFlashTimer > 0);
     if ($('kh-cam')) $('kh-cam').classList.toggle('is-lit', S.camFlashTimer > 0);
 
+    // QQ-Speed Mobile Dual-Thumb Touch Controls State Sync
+    updateTouchControlsHud(local, isItemMode, canAirBoost, showMiniPrompt);
+
     // Traffic Lights & Countdown
     var cdEl = $('countdown-el');
     var tlWrap = $('traffic-lights');
@@ -3996,11 +4217,15 @@
     var canvas = $('gp-canvas');
     var cssW = Math.max(320, Math.round(S.vpW || window.innerWidth || 960));
     var cssH = Math.max(240, Math.round(S.vpH || window.innerHeight || 540));
+    var isMobilePerf = Boolean(
+      S.touchUiActive ||
+      (cssW <= 960 && cssH <= 520) ||
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+    );
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    // Cap WebGL backing buffer to crisp 1080p budget so maximizing on 2K/4K displays
-    // never stalls the GPU allocating 3840x2160 multi-pass HDR framebuffers!
-    var MAX_W = 1920;
-    var MAX_H = 1080;
+    // Cap WebGL backing buffer cleanly (1080p desktop, lean 1440x810 budget on mobile phones for smooth 60 FPS!)
+    var MAX_W = isMobilePerf ? 1440 : 1920;
+    var MAX_H = isMobilePerf ? 810 : 1080;
     var MAX_PX = MAX_W * MAX_H;
     var scale = Math.min(dpr, MAX_W / cssW, MAX_H / cssH, Math.sqrt(MAX_PX / Math.max(1, cssW * cssH)));
     var cw = Math.max(320, Math.round(cssW * scale));
@@ -4070,8 +4295,10 @@
         }
       } else if (S.race.phase === 'countdown' || S.race.phase === 'racing') {
         var steer = (S.keys.right ? 1 : 0) - (S.keys.left ? 1 : 0);
+        // QQ Speed Mobile Auto-Throttle: on touch UI, automatically supply forward gas while racing unless braking!
+        var autoTouchGas = Boolean(S.touchUiActive && S.race.phase === 'racing' && !S.keys.down);
         var inp = {
-          throttle: S.keys.up,
+          throttle: S.keys.up || autoTouchGas,
           brake: S.keys.down,
           steer: steer,
           drift: S.keys.drift,
@@ -4274,8 +4501,201 @@
 
   /* --------------------------------------------------- Controls & Events */
 
+  function bindTouchControls() {
+    var wrap = $('touch-controls');
+    if (wrap) {
+      wrap.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+      // Prevent Android WebView edge-swipe/scroll/zoom gestures from cancelling active multi-touch pointers
+      var preventTouchDefault = function (ev) {
+        if (ev.target && ev.target !== wrap) {
+          ev.preventDefault();
+        }
+      };
+      wrap.addEventListener('touchstart', preventTouchDefault, { passive: false });
+      wrap.addEventListener('touchmove', preventTouchDefault, { passive: false });
+    }
+
+    // 1. Unified Multi-Touch Slide-Track Steering Pad (Left Thumb slides Left <-> Right seamlessly!)
+    var steerPad = $('touch-steer-pad');
+    var leftBtn = $('touch-left');
+    var rightBtn = $('touch-right');
+
+    function applySteerClientX(clientX) {
+      if (!steerPad) return;
+      var rect = steerPad.getBoundingClientRect();
+      var mid = rect.left + rect.width * 0.5;
+      var goLeft = clientX < mid;
+      S.keys.left = goLeft;
+      S.keys.right = !goLeft;
+      if (leftBtn) leftBtn.classList.toggle('is-pressed', goLeft);
+      if (rightBtn) rightBtn.classList.toggle('is-pressed', !goLeft);
+    }
+
+    function releaseSteer(ev) {
+      if (S.touchPointers.steer === null) return;
+      if (ev && typeof ev.pointerId === 'number' && ev.pointerId !== S.touchPointers.steer) return;
+      S.touchPointers.steer = null;
+      S.keys.left = false;
+      S.keys.right = false;
+      if (leftBtn) leftBtn.classList.remove('is-pressed');
+      if (rightBtn) rightBtn.classList.remove('is-pressed');
+    }
+
+    if (steerPad) {
+      steerPad.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        unlockAudioOnce(ev);
+        S.touchPointers.steer = ev.pointerId;
+        if (typeof ev.pointerId === 'number' && steerPad.setPointerCapture) {
+          try { steerPad.setPointerCapture(ev.pointerId); } catch (e) {}
+        }
+        applySteerClientX(ev.clientX);
+      });
+      steerPad.addEventListener('pointermove', function (ev) {
+        if (S.touchPointers.steer === null || ev.pointerId !== S.touchPointers.steer) return;
+        ev.preventDefault();
+        applySteerClientX(ev.clientX);
+      });
+      steerPad.addEventListener('pointerup', releaseSteer);
+      steerPad.addEventListener('pointercancel', releaseSteer);
+      steerPad.addEventListener('lostpointercapture', releaseSteer);
+    }
+
+    // 2. Drift Button (Hold + Tap -> S.keys.drift & S.pendingShiftTap, independent multi-touch pointer!)
+    var driftBtn = $('touch-drift');
+    function releaseDrift(ev) {
+      if (S.touchPointers.drift === null) return;
+      if (ev && typeof ev.pointerId === 'number' && ev.pointerId !== S.touchPointers.drift) return;
+      S.touchPointers.drift = null;
+      S.keys.drift = false;
+      if (driftBtn) driftBtn.classList.remove('is-pressed');
+    }
+    if (driftBtn) {
+      driftBtn.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        unlockAudioOnce(ev);
+        S.touchPointers.drift = ev.pointerId;
+        if (typeof ev.pointerId === 'number' && driftBtn.setPointerCapture) {
+          try { driftBtn.setPointerCapture(ev.pointerId); } catch (e) {}
+        }
+        S.keys.drift = true;
+        S.pendingShiftTap = true;
+        driftBtn.classList.add('is-pressed');
+      });
+      driftBtn.addEventListener('pointerup', releaseDrift);
+      driftBtn.addEventListener('pointercancel', releaseDrift);
+      driftBtn.addEventListener('lostpointercapture', releaseDrift);
+    }
+
+    // 3. Brake Button (Hold -> S.keys.down, pauses auto-throttle while held)
+    var brakeBtn = $('touch-brake');
+    function releaseBrake(ev) {
+      if (S.touchPointers.brake === null) return;
+      if (ev && typeof ev.pointerId === 'number' && ev.pointerId !== S.touchPointers.brake) return;
+      S.touchPointers.brake = null;
+      S.keys.down = false;
+      if (brakeBtn) brakeBtn.classList.remove('is-pressed');
+    }
+    if (brakeBtn) {
+      brakeBtn.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        unlockAudioOnce(ev);
+        S.touchPointers.brake = ev.pointerId;
+        if (typeof ev.pointerId === 'number' && brakeBtn.setPointerCapture) {
+          try { brakeBtn.setPointerCapture(ev.pointerId); } catch (e) {}
+        }
+        S.keys.down = true;
+        brakeBtn.classList.add('is-pressed');
+      });
+      brakeBtn.addEventListener('pointerup', releaseBrake);
+      brakeBtn.addEventListener('pointercancel', releaseBrake);
+      brakeBtn.addEventListener('lostpointercapture', releaseBrake);
+    }
+
+    // Window-level multi-touch tracking/release fallback (protects against WebView pointer-capture quirks)
+    window.addEventListener('pointermove', function (ev) {
+      if (S.touchPointers.steer !== null && ev.pointerId === S.touchPointers.steer) {
+        applySteerClientX(ev.clientX);
+      }
+    }, { passive: true });
+    var onWindowPointerEnd = function (ev) {
+      releaseSteer(ev);
+      releaseDrift(ev);
+      releaseBrake(ev);
+    };
+    window.addEventListener('pointerup', onWindowPointerEnd, { passive: true });
+    window.addEventListener('pointercancel', onWindowPointerEnd, { passive: true });
+
+    // 4. Instant Tap Buttons (Zero 300ms click latency for crisp 双喷 / CWW / 超级起步!)
+    function bindInstantTap(id, handler) {
+      var el = $(id);
+      if (!el) return;
+      var activePid = null;
+      var clearPress = function (ev) {
+        if (activePid !== null && ev && typeof ev.pointerId === 'number' && ev.pointerId !== activePid) return;
+        activePid = null;
+        el.classList.remove('is-pressed');
+      };
+      el.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        unlockAudioOnce(ev);
+        activePid = ev.pointerId;
+        el.classList.add('is-pressed');
+        handler();
+      });
+      el.addEventListener('pointerup', clearPress);
+      el.addEventListener('pointercancel', clearPress);
+      el.addEventListener('pointerleave', clearPress);
+    }
+
+    bindInstantTap('touch-mini', function () {
+      S.pendingMiniTap = true;
+      S.pendingSuperTap = true;
+    });
+
+    bindInstantTap('touch-n2o', function () {
+      S.pendingN2o = true;
+      S.pendingUseItem = true;
+      S.pendingSuperTap = true;
+    });
+
+    bindInstantTap('touch-swap', function () {
+      S.pendingSwapItem = true;
+    });
+
+    bindInstantTap('touch-reset', function () {
+      if (S.race && S.race.phase === 'racing' && !S.lobbyOpen) {
+        S.resetFlashTimer = 0.35;
+        var loc = getLocalRacer();
+        if (loc) E.resetRacerToCenter(S.race, loc.seat);
+      }
+    });
+
+    // Optional Manual Touch Toggle in Top-Right Toolbar (only revealed on touch/coarse devices)
+    if ($('btn-touch-toggle')) {
+      $('btn-touch-toggle').addEventListener('click', function () {
+        Audio.play('click');
+        S.touchUiOverride = !S.touchUiActive;
+        syncTouchUiState();
+        updateHudDom(performance.now());
+      });
+    }
+  }
+
   function bindUi() {
-    window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+    window.addEventListener('pointerdown', function (ev) {
+      unlockAudioOnce(ev);
+      if (ev && ev.pointerType === 'touch' && !S.seenTouchPointer) {
+        S.seenTouchPointer = true;
+        syncTouchUiState();
+      }
+    }, { passive: true });
+    window.addEventListener('touchstart', function () {
+      if (!S.seenTouchPointer) {
+        S.seenTouchPointer = true;
+        syncTouchUiState();
+      }
+    }, { passive: true });
     window.addEventListener('click', unlockAudioOnce, { passive: true });
 
     window.addEventListener('keydown', function (ev) {
@@ -4367,12 +4787,14 @@
       if (document.hidden) clearHeldKeys();
     });
 
-    // Live 3D Showroom Interactive Mouse Drag Orbit on #gp-canvas
+    // Live 3D Showroom Interactive Mouse & Single-Finger Touch Drag Orbit on #gp-canvas
     var canvas = $('gp-canvas');
     if (canvas) {
       canvas.addEventListener('pointerdown', function (ev) {
         if (!S.lobbyOpen || S.lobbyTab !== 'garage') return;
+        if (S.garageDragging && S.garagePointerId !== null) return;
         S.garageDragging = true;
+        S.garagePointerId = ev.pointerId;
         S.garageLastX = ev.clientX;
         if (canvas.setPointerCapture) {
           try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -4380,15 +4802,23 @@
       });
       canvas.addEventListener('pointermove', function (ev) {
         if (!S.garageDragging || !S.renderer) return;
+        if (S.garagePointerId !== null && ev.pointerId !== S.garagePointerId) return;
         var dx = ev.clientX - S.garageLastX;
         S.garageLastX = ev.clientX;
         S.renderer.nudgeGarageYaw(dx * 0.012);
         S.garageAutoSpin = false;
         updateGarageCamButtons('');
       });
-      var endDrag = function () { S.garageDragging = false; };
+      var endDrag = function (ev) {
+        if (ev && S.garagePointerId !== null && typeof ev.pointerId === 'number' && ev.pointerId !== S.garagePointerId) {
+          return;
+        }
+        S.garageDragging = false;
+        S.garagePointerId = null;
+      };
       canvas.addEventListener('pointerup', endDrag);
       canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('lostpointercapture', endDrag);
     }
 
     // 3D Garage Quick Camera Buttons
@@ -5186,9 +5616,14 @@
       this.setAttribute('aria-pressed', String(next));
     });
 
-    $('btn-help').addEventListener('click', function () { $('help-overlay').hidden = false; });
+    $('btn-help').addEventListener('click', function () {
+      releaseAllTouchControls();
+      $('help-overlay').hidden = false;
+    });
     $('btn-help-close').addEventListener('click', function () { $('help-overlay').hidden = true; });
     $('btn-help-ok').addEventListener('click', function () { $('help-overlay').hidden = true; });
+
+    bindTouchControls();
 
     $('btn-n2o').addEventListener('click', function () {
       S.pendingN2o = true;
@@ -5216,11 +5651,24 @@
 
     S.vpW = Math.max(320, Math.round(window.innerWidth || 960));
     S.vpH = Math.max(240, Math.round(window.innerHeight || 540));
-    window.addEventListener('resize', function () {
+    function onViewportChange() {
       S.vpW = Math.max(320, Math.round(window.innerWidth || 960));
       S.vpH = Math.max(240, Math.round(window.innerHeight || 540));
       S.lastResizeMs = performance.now();
-    }, { passive: true });
+      syncTouchUiState();
+    }
+    window.addEventListener('resize', onViewportChange, { passive: true });
+    window.addEventListener('orientationchange', onViewportChange, { passive: true });
+    try {
+      if (window.matchMedia) {
+        var coarseMq = window.matchMedia('(pointer: coarse)');
+        if (coarseMq && typeof coarseMq.addEventListener === 'function') {
+          coarseMq.addEventListener('change', syncTouchUiState);
+        } else if (coarseMq && typeof coarseMq.addListener === 'function') {
+          coarseMq.addListener(syncTouchUiState);
+        }
+      }
+    } catch (e) {}
   }
 
   /* ----------------------------------------------------------- Bootstrap */
@@ -5229,6 +5677,7 @@
     S.sdk = window.KuroSkill || null;
     populateCloudMapSelect();
     bindUi();
+    syncTouchUiState();
     renderMapGrid();
     renderGarageAll();
     syncSettingsUi();
@@ -5254,6 +5703,10 @@
 
       if (S.sdk) {
         callSdk('ready').then(function (info) {
+          if (info && typeof info.platform === 'string') {
+            S.hostPlatform = info.platform.trim().toLowerCase();
+            syncTouchUiState();
+          }
           if (info && info.petMeta) {
             S.meta = {
               name: sanitizePlayerName(info.petMeta.name || '小黑猫'),
@@ -5498,6 +5951,24 @@
         online: S.online,
         isHost: S.isHost,
         roomCode: S.room && S.room.roomCode,
+      };
+    },
+
+    setTouchUi: function (val) {
+      S.touchUiOverride = (val === null || val === undefined) ? null : Boolean(val);
+      syncTouchUiState();
+      updateHudDom(performance.now());
+      return S.touchUiActive;
+    },
+
+    getTouchDebug: function () {
+      return {
+        touchUiActive: S.touchUiActive,
+        hostPlatform: S.hostPlatform,
+        keys: Object.assign({}, S.keys),
+        touchPointers: Object.assign({}, S.touchPointers),
+        racePhase: S.race ? S.race.phase : null,
+        lobbyOpen: S.lobbyOpen,
       };
     },
 

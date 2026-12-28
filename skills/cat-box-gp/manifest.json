@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "cat-box-gp",
   "code": "KCS-CAT-BOX-GP",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 3,
   "minClientVersion": "5.2.8",
   "author": "KuroCat Team",
@@ -19,7 +19,8 @@
   "platforms": [
     "windows",
     "macos",
-    "linux"
+    "linux",
+    "android"
   ],
   "offlineOnly": false,
   "permissions": [
