@@ -377,6 +377,264 @@ body {
   transform: translate(-50%, 0);
 }
 
+/* ---------- live rail ---------- */
+
+.hidden {
+  display: none !important;
+}
+
+.head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pill {
+  font-size: 11.5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(196, 178, 150, 0.14);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.pill.live {
+  color: var(--good);
+  border-color: rgba(76, 122, 91, 0.45);
+  background: rgba(76, 122, 91, 0.1);
+}
+
+.pill.wait {
+  color: var(--accent-2);
+  border-color: rgba(180, 118, 63, 0.4);
+  background: rgba(180, 118, 63, 0.1);
+}
+
+.btn.mini {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.btn.waiting {
+  border-color: rgba(180, 118, 63, 0.55);
+  color: var(--accent-2);
+}
+
+.seat {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+
+.seat.peer {
+  flex-direction: row;
+}
+
+.seat-name {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pet-frame.small {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+#peerImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: none;
+}
+
+#peerImg.ready {
+  display: block;
+}
+
+.emotes {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.skills {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.skills.armed {
+  border-color: rgba(180, 118, 63, 0.55);
+  box-shadow: 0 0 0 2px rgba(180, 118, 63, 0.1) inset;
+}
+
+.qi {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.qi-label {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  letter-spacing: 0.06em;
+}
+
+.qi-count {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 10px;
+}
+
+.qi-dots {
+  display: flex;
+  gap: 3px;
+}
+
+.qi-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(196, 178, 150, 0.5);
+  display: block;
+}
+
+.qi-dots i.on {
+  background: linear-gradient(180deg, #c98a51 0%, #a9642f 100%);
+  box-shadow: 0 0 0 1px rgba(180, 118, 63, 0.25);
+}
+
+/* 单人技能局：猫的势（它攒够了会放招） */
+.qi-foe {
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 104, 84, 0.28);
+  font-variant-numeric: tabular-nums;
+}
+
+.qi-foe.armed {
+  color: #8a4a1c;
+  border-color: rgba(180, 118, 63, 0.5);
+  background: rgba(201, 138, 81, 0.12);
+}
+
+.skill-btns {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.skill {
+  appearance: none;
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 10px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.skill b {
+  font-weight: 600;
+  font-size: 10.5px;
+  color: var(--accent-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.skill:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: #d3c4ad;
+}
+
+.skill.on {
+  background: linear-gradient(180deg, rgba(180, 118, 63, 0.16) 0%, rgba(180, 118, 63, 0.08) 100%);
+  border-color: rgba(180, 118, 63, 0.6);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.skill:not(:disabled) {
+  color: var(--ink);
+  border-color: #d8c9b0;
+}
+
+.skill:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.emote {
+  appearance: none;
+  font: inherit;
+  font-size: 11.5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.emote:hover {
+  color: var(--ink);
+  border-color: #d3c4ad;
+}
+
+.banner {
+  position: fixed;
+  left: 50%;
+  top: 54px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(34, 29, 24, 0.94);
+  color: #fbf7ee;
+  font-size: 12.5px;
+  box-shadow: 0 12px 30px rgba(40, 30, 20, 0.28);
+}
+
+.banner p {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.banner-acts {
+  display: flex;
+  gap: 6px;
+}
+
+.banner .btn.ghost {
+  color: #fbf7ee;
+  border-color: rgba(251, 247, 238, 0.3);
+}
+
 /* ---------- narrow windows ---------- */
 
 @media (max-width: 470px) {
@@ -402,4 +660,923 @@ body {
     padding: 6px 10px;
     font-size: 12px;
   }
+}
+
+/* ---------- 外观：皮肤 / 大小 / 透明度 ---------- */
+
+body {
+  --shell-alpha: 1;
+}
+
+.app {
+  opacity: var(--shell-alpha);
+  transition: opacity 0.18s ease;
+}
+
+body.fade {
+  background: transparent;
+}
+
+body.skin-jade {
+  background:
+    radial-gradient(120% 80% at 50% 0%, #f3f8f4 0%, rgba(243, 248, 244, 0) 60%),
+    linear-gradient(180deg, #edf3ef 0%, #e2ece7 100%);
+}
+
+body.skin-ink {
+  background:
+    radial-gradient(120% 80% at 50% 0%, #4a5054 0%, rgba(74, 80, 84, 0) 62%),
+    linear-gradient(180deg, #34383c 0%, #2a2e32 100%);
+  --paper: #2f3336;
+  --paper-2: #383d41;
+  --ink: #e6e2da;
+  --ink-2: #a9b0b6;
+  --line: rgba(168, 176, 182, 0.26);
+  --accent: #c88a4e;
+  --accent-2: #a86b36;
+  color: var(--ink);
+}
+
+body.skin-paper {
+  background:
+    radial-gradient(120% 80% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, #fbf9f4 0%, #f4efe4 100%);
+  --paper: #fbfaf6;
+  --paper-2: #fffffd;
+  --line: #e8e4da;
+}
+
+.tray {
+  position: absolute;
+  top: 52px;
+  right: 14px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  box-shadow: 0 10px 26px rgba(72, 56, 38, 0.14);
+}
+
+.tray.hidden {
+  display: none;
+}
+
+.tray-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tray-label {
+  font-size: 11px;
+  color: var(--ink-2);
+  letter-spacing: 0.06em;
+  min-width: 26px;
+}
+
+.chip {
+  appearance: none;
+  font: inherit;
+  font-size: 11.5px;
+  padding: 4px 8px 3px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip.on {
+  background: linear-gradient(180deg, rgba(180, 118, 63, 0.16) 0%, rgba(180, 118, 63, 0.06) 100%);
+  border-color: rgba(180, 118, 63, 0.55);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.btn.tune.on {
+  border-color: rgba(180, 118, 63, 0.55);
+  color: var(--ink);
+}
+
+/* ---------- 联机打字聊天 ---------- */
+
+.chat {
+  position: static;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.chat.hidden {
+  display: none;
+}
+
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 92px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.chat-msg {
+  display: flex;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.chat-msg i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--ink-2);
+  flex: none;
+  padding-top: 2px;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-msg span {
+  min-width: 0;
+}
+
+.chat-msg.self span {
+  color: var(--accent-2);
+}
+
+.chat-msg.peer span {
+  color: var(--ink);
+}
+
+.chat-msg.sys {
+  justify-content: center;
+  font-size: 11px;
+  color: var(--ink-2);
+  opacity: 0.8;
+}
+
+.chat-msg.sys i {
+  display: none;
+}
+
+.chat-bar {
+  display: flex;
+  gap: 6px;
+}
+
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  outline: none;
+}
+
+.chat-input:focus {
+  border-color: rgba(180, 118, 63, 0.6);
+}
+
+.btn.chat-tip {
+  color: var(--ink-2);
+}
+
+.btn.unread::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: #c0563a;
+  vertical-align: 2px;
+}
+
+body.skin-felt {
+  background:
+    radial-gradient(120% 80% at 50% 0%, #3d6249 0%, rgba(61, 98, 73, 0) 62%),
+    linear-gradient(180deg, #2c4b39 0%, #1e3527 100%);
+  --paper: #24402f;
+  --paper-2: #2c4b38;
+  --ink: #f0e8d6;
+  --ink-2: #b5c2b0;
+  --line: rgba(232, 219, 184, 0.24);
+  --accent: #e3ba6b;
+  --accent-2: #c99a44;
+  color: var(--ink);
+}
+
+body.skin-felt .pet-bubble,
+body.skin-felt .tray,
+body.skin-felt .chat {
+  background: rgba(31, 53, 40, 0.92);
+}
+
+.btn.pure {
+  border-color: rgba(92, 138, 110, 0.6);
+  color: #3c6b51;
+}
+
+body.skin-ink .btn.pure,
+body.skin-felt .btn.pure {
+  border-color: rgba(190, 214, 196, 0.45);
+  color: #d8e4d6;
+}
+
+body.skin-felt .pill.live,
+body.skin-ink .pill.live {
+  color: #a8dcb8;
+  border-color: rgba(168, 220, 184, 0.5);
+  background: rgba(168, 220, 184, 0.14);
+}
+
+body.skin-felt .qi-label,
+body.skin-felt .skill,
+body.skin-felt .logo,
+body.skin-ink .qi-label,
+body.skin-ink .skill {
+  color: var(--ink);
+}
+
+body.skin-felt .btn.solid,
+body.skin-ink .btn.solid {
+  color: #22180d;
+}
+
+/* ---------- 开局规则二选一 ---------- */
+
+.rulepick {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(30, 24, 18, 0.44);
+  backdrop-filter: blur(2px);
+}
+
+.rulepick.hidden {
+  display: none;
+}
+
+.rp-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 16px 16px 13px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  box-shadow: 0 18px 44px rgba(40, 28, 14, 0.26);
+}
+
+.rp-title {
+  margin: 0 0 3px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.rp-sub {
+  margin: 0 0 11px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.rp-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rp-btn {
+  appearance: none;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.rp-btn:hover {
+  transform: translateY(-1px);
+}
+
+.rp-btn b {
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+}
+
+.rp-btn span {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.rp-btn.on {
+  border-color: rgba(180, 118, 63, 0.62);
+  background: linear-gradient(180deg, rgba(180, 118, 63, 0.14) 0%, rgba(180, 118, 63, 0.04) 100%);
+}
+
+.rp-btn.on b {
+  color: var(--accent-2);
+}
+
+body.skin-felt .rp-btn.on,
+body.skin-ink .rp-btn.on {
+  border-color: rgba(232, 186, 107, 0.6);
+  background: rgba(232, 186, 107, 0.12);
+}
+
+.rp-tip {
+  margin: 10px 0 0;
+  min-height: 16px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  letter-spacing: 0.02em;
+}
+
+/* 规则键做大做实，联机时一眼能看到 */
+.btn.rules {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 1px solid rgba(180, 118, 63, 0.55);
+  background: rgba(180, 118, 63, 0.12);
+  color: var(--accent-2);
+}
+
+.btn.rules.pure {
+  border-color: rgba(80, 128, 102, 0.6);
+  background: rgba(80, 128, 102, 0.12);
+  color: #3f7057;
+}
+
+body.skin-felt .btn.rules,
+body.skin-ink .btn.rules {
+  border-color: rgba(232, 186, 107, 0.6);
+  background: rgba(232, 186, 107, 0.14);
+  color: #f0d69a;
+}
+
+body.skin-felt .btn.rules.pure,
+body.skin-ink .btn.rules.pure {
+  border-color: rgba(184, 218, 194, 0.55);
+  background: rgba(184, 218, 194, 0.12);
+  color: #cfe6d6;
+}
+
+/* 选项纸片固定浅底深字，深色肤下也一眼可读 */
+.rp-btn {
+  background: #faf7f0;
+  color: #2a2622;
+  border-color: rgba(120, 104, 76, 0.3);
+}
+
+.rp-btn span {
+  color: #6b6258;
+}
+
+.rp-btn b {
+  color: #2a2622;
+}
+
+.rp-btn.on {
+  border-color: rgba(180, 118, 63, 0.66);
+  background: linear-gradient(180deg, #fdf6ea 0%, #f8edd9 100%);
+}
+
+.rp-btn.on b {
+  color: #8f5a2b;
+}
+
+body.skin-felt .rp-btn,
+body.skin-ink .rp-btn {
+  background: #faf7f0;
+  color: #2a2622;
+}
+
+body.skin-felt .rp-btn.on,
+body.skin-ink .rp-btn.on {
+  border-color: rgba(198, 146, 74, 0.7);
+  background: linear-gradient(180deg, #fdf6ea 0%, #f7ecd7 100%);
+}
+
+/* 规则面板里的玩法介绍 */
+.rp-goal {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #7a7166;
+  letter-spacing: 0.01em;
+}
+
+.rp-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 9px 0 0;
+  padding: 7px 10px;
+  border: 1px dashed rgba(120, 104, 76, 0.36);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.42);
+  color: #6a6055;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, color 0.18s;
+}
+
+.rp-more:hover {
+  border-color: rgba(180, 118, 63, 0.5);
+  color: #8f5a2b;
+}
+
+.rp-more i {
+  font-style: normal;
+  font-size: 11px;
+  opacity: 0.8;
+  transition: transform 0.22s;
+}
+
+.rp-more.on i {
+  transform: rotate(180deg);
+}
+
+.rp-detail {
+  margin: 8px 0 0;
+  padding: 0 2px 0 0;
+  list-style: none;
+  max-height: 208px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.rp-detail::-webkit-scrollbar {
+  width: 4px;
+}
+
+.rp-detail::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: rgba(120, 104, 76, 0.28);
+}
+
+.rp-detail b {
+  display: inline-block;
+  min-width: 72px;
+  color: #8f5a2b;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.rp-detail em {
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1.62;
+  color: #6a6055;
+}
+
+.rp-detail li {
+  display: flex;
+  gap: 6px;
+  padding: 5px 0;
+  border-top: 1px solid rgba(120, 104, 76, 0.16);
+}
+
+.rp-detail li:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.rp-more i {
+  color: #8f5a2b;
+  font-size: 12px;
+  opacity: 1;
+  padding-left: 2px;
+}
+
+.rp-more.on i {
+  color: #b4763f;
+}
+
+.rp-detail li {
+  display: block;
+  padding: 4px 0;
+}
+
+.rp-detail b {
+  min-width: 0;
+  margin-right: 5px;
+  font-size: 12px;
+}
+
+.rp-detail {
+  max-height: 230px;
+}
+
+.rp-more i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid #8f5a2b;
+  border-bottom: 1.6px solid #8f5a2b;
+  transform: rotate(45deg) translateY(-1px);
+  transform-origin: center;
+  opacity: 0.9;
+}
+
+.rp-more.on i {
+  transform: rotate(-135deg) translateY(-1px);
+}
+
+/* 规则面板统一成浅色纸卡，深色皮肤下同样清楚 */
+.rulepick .rp-card,
+body.skin-felt .rp-card,
+body.skin-ink .rp-card,
+body.skin-wood .rp-card,
+body.skin-jade .rp-card,
+body.skin-paper .rp-card {
+  background: #fbf8f1;
+  background-image: none;
+  color: #2a2622;
+  border: 1px solid rgba(120, 104, 76, 0.26);
+}
+
+.rulepick .rp-title,
+body.skin-felt .rp-title,
+body.skin-ink .rp-title {
+  color: #2a2622;
+}
+
+.rulepick .rp-sub,
+body.skin-felt .rp-sub,
+body.skin-ink .rp-sub {
+  color: #7c7267;
+}
+
+.rulepick .rp-tip,
+body.skin-felt .rp-tip,
+body.skin-ink .rp-tip {
+  color: #8f5a2b;
+}
+
+.rulepick .rp-btn,
+body.skin-felt .rp-btn,
+body.skin-ink .rp-btn {
+  background: #fdfbf6;
+}
+
+.rulepick .rp-btn.on,
+body.skin-felt .rp-btn.on,
+body.skin-ink .rp-btn.on {
+  background: linear-gradient(180deg, #fdf6ea 0%, #f7ecd7 100%);
+}
+
+/* ---------- 规则面板的出口 ---------- */
+.rp-quit {
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #9a917f;
+  font: inherit;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: color 0.18s, background 0.18s;
+}
+
+.rp-quit:hover {
+  color: #8f5a2b;
+  background: rgba(180, 118, 63, 0.08);
+}
+
+/* ---------- 深色肤下的聊天与势条 ---------- */
+body.skin-felt .chat-msg span,
+body.skin-ink .chat-msg span {
+  color: #e9efe2;
+}
+
+body.skin-felt .chat-msg.self span,
+body.skin-ink .chat-msg.self span {
+  background: rgba(227, 186, 107, 0.2);
+  color: #f8eed6;
+}
+
+body.skin-felt .chat-msg.peer span,
+body.skin-ink .chat-msg.peer span {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e9efe2;
+}
+
+body.skin-felt .chat-msg.sys span,
+body.skin-ink .chat-msg.sys span {
+  color: #a9b8a6;
+}
+
+body.skin-felt .chat-msg i,
+body.skin-ink .chat-msg i {
+  color: #9fb09b;
+}
+
+body.skin-felt .chat-input,
+body.skin-ink .chat-input {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f2ebd9;
+}
+
+body.skin-felt .chat-input::placeholder,
+body.skin-ink .chat-input::placeholder {
+  color: rgba(242, 235, 217, 0.5);
+}
+
+body.skin-felt .qi-dots i,
+body.skin-ink .qi-dots i {
+  border-color: rgba(240, 232, 214, 0.34);
+}
+
+body.skin-felt .qi-dots i.on,
+body.skin-ink .qi-dots i.on {
+  background: #e3ba6b;
+  border-color: #e3ba6b;
+}
+
+body.skin-felt .qi-count,
+body.skin-ink .qi-count {
+  color: #f0e8d6;
+}
+
+body.skin-felt .qi-foe,
+body.skin-ink .qi-foe {
+  color: rgba(240, 232, 214, 0.72);
+  border-color: rgba(240, 232, 214, 0.26);
+}
+
+body.skin-felt .qi-foe.armed,
+body.skin-ink .qi-foe.armed {
+  color: #f0d8a8;
+  border-color: rgba(227, 186, 107, 0.6);
+  background: rgba(227, 186, 107, 0.14);
+}
+
+/* ---------- 规则面板底部两个出口 ---------- */
+.rp-exits {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.rp-exit {
+  flex: 1;
+  padding: 8px 4px;
+  border: 1px solid rgba(120, 104, 76, 0.32);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #7a7166;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s, background 0.18s, opacity 0.18s;
+}
+
+.rp-exit:hover {
+  color: #8f5a2b;
+  border-color: rgba(180, 118, 63, 0.5);
+}
+
+.rp-exit.solid {
+  border-color: rgba(180, 118, 63, 0.52);
+  background: rgba(180, 118, 63, 0.12);
+  color: #8f5a2b;
+  font-weight: 600;
+}
+
+.rp-exit[disabled] {
+  opacity: 0.42;
+  cursor: default;
+}
+
+/* ---------- 势：墨滴（攒满成一笔） ---------- */
+.qi-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: rgba(196, 178, 150, 0.42);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.qi-dots i.on {
+  background: linear-gradient(160deg, #cf9155 0%, #9c5a25 100%);
+  box-shadow: 0 1px 2px rgba(160, 102, 50, 0.3);
+  transform: rotate(-45deg) scale(1.14);
+}
+
+/* 攒满：六滴汇成一笔 */
+.qi-dots.full i {
+  border-radius: 0 50% 50% 50%;
+  transform: rotate(0deg);
+  background: linear-gradient(180deg, #d79a5b 0%, #90501d 100%);
+  box-shadow: 0 0 0 1px rgba(150, 92, 40, 0.22);
+}
+
+.qi-dots.full i:first-child { border-radius: 50% 0 0 50%; }
+.qi-dots.full i:last-child { border-radius: 0 50% 50% 0; }
+
+/* ---------- 复盘条（事件回放 + 续下 + 卷轴 + 残局） ---------- */
+/* 复盘期间棋盘独占：势条、猫条、战绩行先收起来，底部只留复盘条 */
+body.replaying .skills,
+body.replaying .pet-strip,
+body.replaying .foot,
+body.replaying .tray {
+  display: none;
+}
+
+.replay {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.rp-card-sm {
+  pointer-events: auto;
+  padding: 8px 10px 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(150, 126, 96, 0.3);
+  background: rgba(250, 246, 238, 0.95);
+  box-shadow: 0 10px 26px rgba(60, 44, 28, 0.16);
+  backdrop-filter: blur(6px);
+}
+
+.rp-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.rp-info {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3b332b;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-note {
+  font-size: 10.5px;
+  color: rgba(110, 96, 80, 0.7);
+  letter-spacing: 0.02em;
+}
+
+.rp-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rp-steps .btn {
+  flex: 0 0 auto;
+}
+
+/* ---------- 残局三选 ---------- */
+.puzzle {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(40, 32, 24, 0.32);
+  backdrop-filter: blur(2px);
+}
+
+.pz-card {
+  width: min(460px, 92%);
+  padding: 16px 16px 12px;
+  border-radius: 16px;
+  background: #faf6ee;
+  border: 1px solid rgba(150, 126, 96, 0.32);
+  box-shadow: 0 18px 40px rgba(50, 36, 22, 0.22);
+  text-align: center;
+}
+
+.pz-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2f2822;
+  letter-spacing: 0.02em;
+}
+
+.pz-sub {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  color: rgba(110, 96, 80, 0.78);
+}
+
+#pzBoard {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  border: 1px solid rgba(150, 126, 96, 0.22);
+  background: #f6efe1;
+}
+
+.pz-btns {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.pz-btns button {
+  flex: 1;
+  padding: 8px 4px;
+  border-radius: 9px;
+  border: 1px solid rgba(120, 104, 76, 0.3);
+  background: rgba(255, 255, 255, 0.7);
+  color: #6f665c;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.18s, color 0.18s, background 0.18s;
+}
+
+.pz-btns button:hover {
+  color: #8f5a2b;
+  border-color: rgba(180, 118, 63, 0.5);
+}
+
+.pz-exit {
+  margin-top: 8px;
+}
+
+body.skin-felt .rp-card-sm,
+body.skin-ink .rp-card-sm {
+  background: rgba(28, 27, 24, 0.94);
+  border-color: rgba(236, 223, 190, 0.22);
+}
+
+body.skin-felt .rp-info,
+body.skin-ink .rp-info {
+  color: #f0e8d6;
+}
+
+body.skin-felt .rp-note,
+body.skin-ink .rp-note {
+  color: rgba(240, 232, 214, 0.62);
+}
+
+body.skin-felt .pz-card,
+body.skin-ink .pz-card {
+  background: #23221e;
+  border-color: rgba(236, 223, 190, 0.2);
+}
+
+body.skin-felt .pz-title,
+body.skin-ink .pz-title {
+  color: #f3ecdd;
+}
+
+body.skin-felt .pz-sub,
+body.skin-ink .pz-sub {
+  color: rgba(240, 232, 214, 0.66);
 }

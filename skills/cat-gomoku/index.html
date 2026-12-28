@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>猫咪五子棋</title>
+  <title>猫咪五子棋 · 联机</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,12 +13,42 @@
         <span class="brand-stone"></span>
         <span class="brand-name">猫咪五子棋</span>
       </div>
-      <div class="levels" id="levels">
-        <button class="lv" data-level="easy" type="button">陪玩</button>
-        <button class="lv on" data-level="normal" type="button">认真</button>
-        <button class="lv" data-level="hard" type="button">不让棋</button>
+      <div class="head-right">
+        <span class="pill solo" id="pill">单人练手</span>
+        <button class="btn ghost mini" id="btnInvite" type="button" disabled>邀战</button>
+        <button class="btn ghost mini hidden" id="btnSolo" type="button">单人</button>
+        <div class="levels" id="levels">
+          <button class="lv" data-level="easy" type="button">陪玩</button>
+          <button class="lv on" data-level="normal" type="button">认真</button>
+          <button class="lv" data-level="hard" type="button">不让棋</button>
+        </div>
+        <button class="btn ghost mini tune" id="btnTune" type="button" aria-label="外观">外观</button>
       </div>
     </header>
+
+    <div class="tray hidden" id="tray">
+      <div class="tray-row">
+        <span class="tray-label">棋盘</span>
+        <button class="chip on" data-skin="wood" type="button">木纹</button>
+        <button class="chip" data-skin="jade" type="button">青瓷</button>
+        <button class="chip" data-skin="ink" type="button">墨玉</button>
+        <button class="chip" data-skin="paper" type="button">宣纸</button>
+        <button class="chip" data-skin="felt" type="button">牌桌</button>
+      </div>
+      <div class="tray-row">
+        <span class="tray-label">大小</span>
+        <button class="chip" data-size="s" type="button">小</button>
+        <button class="chip on" data-size="m" type="button">中</button>
+        <button class="chip" data-size="l" type="button">大</button>
+      </div>
+      <div class="tray-row">
+        <span class="tray-label">透明</span>
+        <button class="chip" data-alpha="100" type="button">实</button>
+        <button class="chip" data-alpha="85" type="button">淡</button>
+        <button class="chip" data-alpha="70" type="button">很淡</button>
+        <button class="chip hidden" id="trayShare" type="button">导出战报</button>
+      </div>
+    </div>
 
     <section class="stage">
       <div class="board-wrap">
@@ -30,16 +60,55 @@
       </div>
     </section>
 
-    <section class="pet-strip">
-      <div class="pet-frame" id="petFrame">
-        <img id="petImg" alt="" />
-        <span class="pet-fallback" id="petFallback">🐾</span>
+    <section class="pet-strip" id="petStrip">
+      <div class="seat">
+        <div class="pet-frame" id="petFrame">
+          <img id="petImg" alt="" />
+          <span class="pet-fallback" id="petFallback">🐾</span>
+        </div>
+        <span class="seat-name" id="selfName">我 · 黑</span>
       </div>
       <div class="pet-bubble">
         <p id="petSay">来一盘？我让你先手。</p>
         <p class="pet-meta" id="petMeta">正在加载你的猫</p>
       </div>
+      <div class="seat peer hidden" id="seatPeer">
+        <span class="seat-name" id="peerName">好友猫 · 白</span>
+        <div class="pet-frame small">
+          <img id="peerImg" alt="" />
+          <span class="pet-fallback">🐾</span>
+        </div>
+      </div>
     </section>
+
+    <section class="skills" id="skills">
+      <div class="qi">
+        <span class="qi-label">势</span>
+        <span class="qi-count" id="qiCount">0</span>
+        <div class="qi-dots" id="qiDots">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="qi-foe hidden" id="qiFoe">猫 0</span>
+      </div>
+      <div class="skill-btns" id="skillBtns">
+        <button class="skill" data-skill="poke" type="button">点穴<b>2</b></button>
+        <button class="skill" data-skill="shift" type="button">挪子<b>3</b></button>
+        <button class="skill" data-skill="chain" type="button">连珠<b>4</b></button>
+        <button class="skill" data-skill="take" type="button">提子<b>6</b></button>
+        <button class="skill" data-skill="borrow" type="button">借势<b>6</b></button>
+      </div>
+    </section>
+
+    <div class="emotes hidden" id="emotes"></div>
+
+    <div class="chat hidden" id="chat">
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chat-bar">
+        <input class="chat-input" id="chatInput" type="text" maxlength="60" autocomplete="off"
+          placeholder="说句话（60 字内，纯文本）" />
+        <button class="btn solid mini" id="btnSend" type="button">发送</button>
+      </div>
+    </div>
 
     <footer class="foot">
       <div class="nums">
@@ -49,14 +118,91 @@
         <div class="num"><b id="nMoves">0</b><span>手数</span></div>
       </div>
       <div class="acts">
+        <button class="btn ghost mini hidden" id="btnRules" type="button">技能局</button>
+        <button class="btn ghost mini hidden" id="btnChat" type="button">聊天</button>
         <button class="btn ghost" id="btnUndo" type="button">悔棋</button>
-        <button class="btn ghost" id="btnNew" type="button">重开</button>
+        <button class="btn ghost hidden" id="btnReplay" type="button">复盘</button>
+    <button class="btn ghost" id="btnNew" type="button">重开</button>
         <button class="btn solid" id="btnShare" type="button">导出战报</button>
       </div>
     </footer>
 
+    <div class="banner hidden" id="banner">
+      <p id="bannerText">好友猫 邀你下一盘五子棋</p>
+      <div class="banner-acts">
+        <button class="btn solid" id="btnAccept" type="button">应战</button>
+        <button class="btn ghost" id="btnDecline" type="button">婉拒</button>
+      </div>
+    </div>
+
     <div class="toast" id="toast"></div>
+
+    <div class="rulepick hidden" id="rulePick">
+      <div class="rp-card">
+        <p class="rp-title">开局前先定规则</p>
+        <p class="rp-sub" id="rpSub">两人各选一个，选一致就开局</p>
+        <div class="rp-btns">
+          <button class="rp-btn" id="rpSkill" data-rule="skill" type="button">
+            <b>技能局</b>
+            <span>蓄势六点，五招：点穴 · 挪子 · 连珠 · 提子 · 借势</span>
+          </button>
+          <button class="rp-btn" id="rpPure" data-rule="pure" type="button">
+            <b>纯棋局</b>
+            <span>只比落子，不涨势不带招，标准五子棋</span>
+          </button>
+        </div>
+        <div class="rp-guide">
+          <p class="rp-goal">15 路棋盘 · 黑先白后 · 五子连成一线即胜 · 每局重开交换执子</p>
+          <button class="rp-more" id="rpMore" type="button"><span id="rpMoreLabel">规则与玩法 · 展开</span><i id="rpMoreIcon" aria-hidden="true"></i></button>
+          <ul class="rp-detail hidden" id="rpDetail">
+            <li><b>攒势</b><em>每落一子 +1，落在对面刚那手旁 +2（贴身）；上限 6，白方开局补 1。</em></li>
+            <li><b>点穴 2</b><em>封住一处空点，对面下一手不能下那里。</em></li>
+            <li><b>挪子 3</b><em>一子移到相邻空点（不能挪刚那手），挪完交回合。</em></li>
+            <li><b>连珠 4</b><em>本回合连落两子。</em></li>
+            <li><b>提子 6</b><em>提掉对面一子（不能提它刚那手），对面补 2 势。</em></li>
+            <li><b>借势 6</b><em>被点住时直接占下那格，不再返势。</em></li>
+          </ul>
+        </div>
+        <p class="rp-tip" id="rpTip"></p>
+        <div class="rp-exits">
+          <button class="rp-exit solid" id="rpAgree" type="button">按对面的规则先开</button>
+          <button class="rp-exit" id="rpDrop" type="button">这局不下</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="replay hidden" id="replay">
+      <div class="rp-card-sm">
+        <div class="rp-head">
+          <span class="rp-info" id="replayInfo">第 0 / 0 手</span>
+          <span class="rp-note" id="replayNote">按事件回放，提子、点穴都在</span>
+        </div>
+        <div class="rp-steps">
+          <button class="btn ghost mini" id="rpPrev" type="button">‹ 上一手</button>
+          <button class="btn ghost mini" id="rpNext" type="button">下一手 ›</button>
+          <button class="btn ghost mini" id="rpAuto" type="button">自动放</button>
+          <button class="btn ghost mini" id="rpResume" type="button">从这手续下</button>
+          <button class="btn ghost mini" id="rpScroll" type="button">存卷轴</button>
+          <button class="btn ghost mini" id="rpPuzzle" type="button">残局三选</button>
+          <button class="btn solid mini" id="rpClose" type="button">退出复盘</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="puzzle hidden" id="puzzle">
+      <div class="pz-card">
+        <p class="pz-title">拿这盘切三个残局</p>
+        <p class="pz-sub" id="pzSub">从这局挑三处，八手内连成五子</p>
+        <canvas id="pzBoard" width="486" height="120"></canvas>
+        <div class="pz-btns" id="pzBtns"></div>
+        <div class="pz-exit">
+          <button class="btn ghost mini" id="pzClose" type="button">不练了</button>
+        </div>
+      </div>
+    </div>
   </div>
   <script src="./skill.js"></script>
 </body>
 </html>
+
+
