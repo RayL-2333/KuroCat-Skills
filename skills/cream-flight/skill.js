@@ -1,23 +1,52 @@
 // 奶油云岛飞行棋 · 书香 · MIT
 // 相对航程 -1 停机坪，0..51 环线，52..57 私人跑道，58 抵达。
 const FlightRules = (() => {
-  const fresh = (g=1, first=0, cards=[1,2]) => ({
+  const tiles=[2,6,10,16,20,24,28,32,36,42,46,50];
+  const fresh = (g=1, first=0, cards=[1,2], v=2, drops=tiles.map(()=>1)) => ({
     g, n:0, b:Array(8).fill(-1), p:first, d:0, r:0, a:-1, l:first, w:-1, count:0, votes:0,
-    hand:cards.slice(), shield:[0,0], six:0, used:0, fx:0, gift:0, impact:0
+    hand:cards.slice(), shield:[0,0], six:0, used:0, fx:0, gift:0, impact:0,
+    v,spare:[0,0],guard:Array(8).fill(0),target:-1,pick:0,drops:drops.slice()
   });
   const team=i=>Math.floor(i/4);
   const cell=(i,pos)=>(pos+team(i)*26+1)%52;
   const finished=(s,p)=>s.b.filter((v,i)=>team(i)===p && v===58).length;
   const boost=v=>v===16?12:(v>0 && v<=44 && v%4===0?4:0);
-  const giftTile=k=>[2,6,10,16,20,24,28,32,36,42,46,50].includes(k);
-  const choices=s=>s.b.map((v,i)=>i).filter(i=>s.w<0 && s.d>0 && team(i)===s.p && s.b[i]<58 &&
+  const giftTile=k=>tiles.includes(k);
+  const actor=s=>s.pick?s.l:s.p;
+  const bag=(s,p)=>s.v===1?[s.hand[p]]:[s.hand[p],s.spare[p]];
+  const locked=s=>s.v===2 && [2,4,5,6,7,9].includes(s.used);
+  const choices=s=>s.b.map((v,i)=>i).filter(i=>!s.pick && s.w<0 && s.d>0 && team(i)===s.p &&
+    s.b[i]<58 && (!locked(s)||i===s.target) &&
     (s.b[i]>=0 || s.d>=5 || s.used===2));
+  function bubble(s,k) {
+    if (s.v===1 || !giftTile(k) || s.b.some((v,i)=>v>=0 && v<52 && cell(i,v)===k)) return 0;
+    return s.drops[tiles.indexOf(k)];
+  }
   function victims(s,i,v) {
     const hits=[];
     if (v>=0 && v<52) s.b.forEach((u,j)=>{
       if (team(i)!==team(j) && u>=0 && u<52 && cell(i,v)===cell(j,u)) hits.push(j);
     });
     return hits;
+  }
+  function retreat(s,i) {
+    let v=s.b[i];
+    for(let n=0;n<3 && v>0 && !victims(s,i,v-1).length;n++) v--;
+    return v;
+  }
+  function targets(s,p,id) {
+    if (s.v===1 || !id || id===3) return [];
+    return s.b.map((_,i)=>i).filter(i=>{
+      const v=s.b[i];
+      if (id===8) return team(i)!==p && v>0 && v<52 && retreat(s,i)<v;
+      if (team(i)!==p) return false;
+      if (id===2) return v===-1;
+      if (v<0 || v===58) return false;
+      if (id===1) return v<52 && !s.guard[i];
+      if (id===5) return v<52;
+      if (id===6) return v>=53;
+      return [4,7,9].includes(id);
+    });
   }
   // Pass a blockade by bouncing back. A direct landing is adjudicated separately.
   function route(start,roll,s,i) {
@@ -29,7 +58,8 @@ const FlightRules = (() => {
       if (v===0 && dir<0) dir=1;
       v+=dir;
       steps.push(v);
-      if (s && j<roll && victims(s,i,v).length>=2) {dir*=-1;bounced=true;}
+      if (s?.used===6 && v===58) break;
+      if (s && s.used!==5 && j<roll && victims(s,i,v).length>=2) {dir*=-1;bounced=true;}
     }
     if (!bounced && boost(v) && (!s || victims(s,i,v).length<2)) {
       const target=v+boost(v);
@@ -39,20 +69,44 @@ const FlightRules = (() => {
     return steps;
   }
   const within=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
-  // Cards 1 shield, 2 takeoff pass, 3 chosen die, 4 tailwind. Only the host draws.
-  function apply(old,player,action,die,card=1) {
-    if (player!==old.p || old.w>=0 || !within(card,1,4)) return null;
+  // -1 掷骰，-2 用道具，-3..-8 如意骰，-9 处理满包，0..7 移动飞机。
+  // 访客只提交动作、槽位和目标编号。掉落、可用性和结果由房主计算。
+  function apply(old,player,action,die,card=1,slot=0,target=-1) {
+    if (!old || player!==actor(old) || old.w>=0 || !within(action,-9,7) ||
+        !within(card,1,old.v===1?4:9) || !within(slot,0,2) || !within(target,-1,7)) return null;
     const s={...old,b:old.b.slice(),hand:old.hand.slice(),shield:old.shield.slice(),
+      spare:old.spare.slice(),guard:old.guard.slice(),drops:old.drops.slice(),
       n:old.n+1,l:player,a:action,fx:0,gift:0,impact:0};
+    const pocket=slot?s.spare:s.hand;
+    if (old.pick) {
+      if (action!==-9 || target!==-1) return null;
+      if (slot<2) {pocket[player]=old.pick;s.gift=old.pick;}
+      s.pick=0;
+      return s;
+    }
+    if (action===-9 || (action>=-1 && (slot!==0 || target!==-1))) return null;
     if (action<=-2) {
-      const id=s.hand[player];
-      if (!id || old.d || old.used || !within(action,-8,-2)) return null;
+      if (slot===2 || (old.v===1 && (slot || target!==-1))) return null;
+      const id=pocket[player];
+      if (!id || old.d || old.used) return null;
       if (id===3 ? action===-2 : action!==-2) return null;
-      if (id===1 && s.shield[player]) return null;
-      if (id===2 && !s.b.some((v,i)=>team(i)===player && v<0)) return null;
-      if (id===4 && !s.b.some((v,i)=>team(i)===player && v>=0 && v<58)) return null;
-      s.hand[player]=0; s.used=id;
-      if (id===1) s.shield[player]=1;
+      if (old.v===1) {
+        if (id===1 && s.shield[player]) return null;
+        if (id===2 && !s.b.some((v,i)=>team(i)===player && v<0)) return null;
+        if (id===4 && !s.b.some((v,i)=>team(i)===player && v>=0 && v<58)) return null;
+        if (id===1) s.shield[player]=1;
+      } else if (id===3) {
+        if (target!==-1) return null;
+      } else {
+        if (!targets(old,player,id).includes(target)) return null;
+        s.target=target;
+        if (id===1) s.guard[target]=1;
+        if (id===8) {
+          if (s.guard[target]) {s.guard[target]=0;s.fx=1;}
+          else s.b[target]=retreat(old,target);
+        }
+      }
+      pocket[player]=0; s.used=id;
       if (id!==3) return s;
       die=-action-2;
     }
@@ -62,28 +116,44 @@ const FlightRules = (() => {
       s.six=die===6?s.six+1:0;
       if (s.six===3) {
         s.b=s.b.map((v,i)=>team(i)===player?-1:v);
+        s.guard=s.guard.map((v,i)=>team(i)===player?0:v);
+        s.target=-1;
         s.six=0; s.d=0; s.fx=3; s.p=1-player;s.used=0;
       } else if (!choices(s).length) {
-        s.d=0; s.p=1-player; s.used=0;
+        s.d=0; s.p=1-player; s.used=0; s.target=-1;
       }
     } else {
       if (!choices(old).includes(action)) return null;
       const start=s.b[action], path=route(start,s.d+(s.used===4?2:0),s,action);
       const end=path.at(-1), hits=victims(old,action,end);
       s.impact=end;
-      if (hits.length && s.shield[1-player]) {
-        s.shield[1-player]=0; s.fx=1;
+      const guarded=hits.find(i=>s.guard[i]);
+      if (guarded!==undefined || (hits.length && s.shield[1-player])) {
+        if (guarded!==undefined) s.guard[guarded]=0;
+        else s.shield[1-player]=0;
+        s.fx=1;
       } else {
-        for(const i of hits) s.b[i]=-1;
+        for(const i of hits) {s.b[i]=-1;s.guard[i]=0;}
         s.b[action]=hits.length>1?-1:end;
+        if (s.b[action]<0 || end>=52) s.guard[action]=0;
         if (hits.length>1) s.fx=2;
-        if (!s.hand[player] && s.b[action]>=0 && end<52 && giftTile(cell(action,end))) {
-          s.hand[player]=card; s.gift=card;
+        const k=cell(action,end);
+        if (s.b[action]>=0 && old.v===1 && !s.hand[player] && end<52 && giftTile(k)) {
+          s.hand[player]=s.gift=card;
+        } else if (old.v===2 && s.b[action]>=0 && finished(s,player)<4) {
+          const present=end<52?bubble(old,k):0;
+          if (present) s.drops[tiles.indexOf(k)]=card;
+          s.gift=present || (s.used===7?card:0);
+          if (s.gift) {
+            if (!s.hand[player]) s.hand[player]=s.gift;
+            else if (!s.spare[player]) s.spare[player]=s.gift;
+            else s.pick=s.gift;
+          }
         }
       }
       if (finished(s,player)===4) s.w=player;
-      else if (s.d!==6) s.p=1-player;
-      s.d=0; s.used=0;
+      else if (s.d!==6 && !(s.used===9 && !s.fx)) s.p=1-player;
+      s.d=0; s.used=0; s.target=-1;
     }
     return s;
   }
@@ -97,18 +167,66 @@ const FlightRules = (() => {
     }
     return best;
   }
+  function bot(s) {
+    const p=actor(s), slots=bag(s,p);
+    if (s.pick) {
+      // Keep the two most useful items for this particular position.
+      const rank=id=>(id===3?10:id===6 && targets(s,p,id).length?9:
+        id===2 && s.b.slice(p*4,p*4+4).every(x=>x<0)?8:
+        targets(s,p,id).length?5:1);
+      const scores=[...slots,s.pick].map(rank);
+      const worst=Math.min(...scores);
+      return [-9,scores[2]===worst?2:scores.indexOf(worst),-1];
+    }
+    if (s.d) return [best(s),0,-1];
+    if (!s.used) for (const [slot,id] of slots.entries()) {
+      if (!id) continue;
+      if (id===3) return [s.six===2?-7:-8,slot,-1];
+      if (s.v===1 && apply(s,p,-2,0)) return [-2,0,-1];
+      const valid=targets(s,p,id);
+      if (!valid.length) continue;
+      if (id===5 && !s.b.some((v,i)=>valid.includes(i) &&
+          [1,2,3,4,5].some(n=>victims(s,i,v+n).length>1))) continue;
+      const target=valid.sort((i,j)=>s.b[j]-s.b[i])[0];
+      return [-2,slot,target];
+    }
+    return [-1,0,-1];
+  }
   function valid(s) {
-    const pair=(a,max)=>Array.isArray(a) && a.length===2 && a.every(v=>within(v,0,max));
-    return s && within(s.g,1,2147483647) && within(s.n,0,1000000) &&
+    const list=(a,len,min,max)=>Array.isArray(a) && a.length===len && a.every(v=>within(v,min,max));
+    if (!s || !within(s.v,1,2)) return false;
+    const cap=s.v===1?4:9;
+    if (!list(s.hand,2,0,cap) || !list(s.spare,2,0,s.v===1?0:9) ||
+        !list(s.guard,8,0,s.v===1?0:1) || !list(s.drops,tiles.length,1,9) ||
+        !list(s.shield,2,0,s.v===1?1:0) || !within(s.pick,0,s.v===1?0:9) ||
+        !within(s.used,0,cap) || !within(s.gift,0,cap) || !within(s.target,-1,7) ||
+        !Array.isArray(s.b) || s.b.length!==8 || s.guard.some((g,i)=>g && (s.b[i]<0 || s.b[i]>=52))) return false;
+    if (s.pick && (s.pick!==s.gift || s.a<0 || s.used || s.d || s.w>=0 ||
+        !s.hand[s.l] || !s.spare[s.l] || team(s.a)!==s.l)) return false;
+    if (s.v===1 || !s.used || s.used===3) {
+      if (s.target!==-1) return false;
+    } else if (s.target<0 || team(s.target)!==(s.used===8?1-s.p:s.p) ||
+        (locked(s) && !targets(s,s.p,s.used).includes(s.target)) ||
+        (s.used===1 && !s.guard[s.target]) || (s.used===8 && !within(s.b[s.target],0,51))) return false;
+    return within(s.g,1,2147483647) && within(s.n,0,1000000) &&
       within(s.count,0,s.n) && within(s.d,0,6) && within(s.r,0,6) &&
-      within(s.a,-8,7) && within(s.l,0,1) && within(s.w,-1,1) && within(s.p,0,1) &&
+      within(s.a,s.v===1?-8:-9,7) && within(s.l,0,1) && within(s.w,-1,1) && within(s.p,0,1) &&
       within(s.votes,0,3) && Array.isArray(s.b) && s.b.length===8 &&
       s.b.every(v=>within(v,-1,58)) && (!s.d || (s.d===s.r && s.a<0 && choices(s).length>0)) &&
-      pair(s.hand,4) && pair(s.shield,1) && within(s.used,0,4) && within(s.six,0,2) &&
-      within(s.fx,0,3) && within(s.gift,0,4) && within(s.impact,0,58) &&
+      within(s.six,0,2) && within(s.fx,0,3) && within(s.impact,0,58) &&
       [0,1].every(p=>(s.w===p)===(finished(s,p)===4));
   }
-  return {boost,giftTile,fresh,team,cell,finished,choices,route,victims,apply,best,valid};
+  // 1.0.0 has one slot and four items. Only upgrade a room after its guest advertises v2.
+  function readState(m) {
+    if (!m || m.t!=='state') return null;
+    const s=fresh();
+    for (const key of Object.keys(s)) s[key]=m[key];
+    if (m.v===undefined) Object.assign(s,{v:1,spare:[0,0],guard:Array(8).fill(0),pick:0,
+      drops:tiles.map(()=>1),target:-1});
+    return valid(s)?s:null;
+  }
+  return {boost,giftTile,tiles,bubble,fresh,team,cell,finished,choices,route,victims,apply,
+    best,valid,actor,bag,targets,retreat,locked,bot,readState};
 })();
 if (typeof module!=='undefined' && module.exports) module.exports=FlightRules;
 
@@ -116,16 +234,40 @@ if (typeof document!=='undefined') (() => {
   'use strict';
   const R=FlightRules, $=id=>document.getElementById(id), sdk=window.KuroSkill;
   const labels=['蜜桃','薄荷'], colors=['#fa896c','#66c9b5'];
-  const cards=['空行囊','泡泡盾','起飞券','如意骰','顺风翼'];
-  const tips=['落在问号格可获得道具','抵挡下一次撞击，反弹来机','本次任意点数均可起飞','选定本次点数，6 点也计算连掷','已起飞的飞机本次多飞两步'];
-  const randomCard=()=>1+crypto.getRandomValues(new Uint8Array(1))[0]%4;
-  const newGame=(first=0)=>R.fresh(gameNumber(),first,[randomCard(),randomCard()]);
+  const {entries,icon,colors:tints}=FlightItems;
+  const cards=entries.map(row=>row[0]);
+  const sounds=FlightItems.sound($,save);
+  const rollFor=n=>{
+    let byte;
+    do {byte=crypto.getRandomValues(new Uint8Array(1))[0];} while (byte>=256-256%n);
+    return byte%n;
+  };
+  const randomCard=(v=2)=>1+rollFor(v===1?4:9);
+  function newGame(first=0,v=2) {
+    const drops=[1,2,3,4,5,6,7,8,9,randomCard(),randomCard(),randomCard()];
+    for (let i=drops.length-1;i>0;i--) {
+      const j=rollFor(i+1);
+      [drops[i],drops[j]]=[drops[j],drops[i]];
+    }
+    return R.fresh(1+Math.floor(Math.random()*2147483646),first,[randomCard(v),randomCard(v)],v,drops);
+  }
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let s=R.fresh(1,0,[randomCard(),randomCard()]), room=null, mode='solo', side=0, invite='', ready=!sdk, stage=false;
+  let s=newGame(), room=null, mode='solo', side=0, invite='', ready=!sdk, stage=false;
   let stopped=false, busy=false, pending=false, effectId=0, effectTimer, botTimer, retryTimer;
   let note='', onlineRoom='', lastSync=0, previousGame=0, face=5, cursor=false;
-  let totals=[0,0,0,0], exits=[], lastAction=-1000;
+  let totals=[0,0,0,0], exits=[];
   const optional=async fn=>{try {return await fn();} catch {return null;}};
+  let folded=false, beforeFlight=null, waitingHello=false, queuedMove=null;
+  const desk=flightWindow(sdk,hidden=>{
+    folded=hidden;
+    sounds.mute(hidden);
+    if (hidden) {
+      cancelEffects();
+      if (stage) optional(()=>sdk.pet.clearPose());
+    }
+    updateProp();
+    render();
+  });
   const ring=[];
   for (let q=0; q<4; q++) for (let [x,y] of [[0,-7],[1,-7],[2,-7],[2,-6],[2,-5],[2,-4],[2,-3],[3,-2],[4,-2],[5,-2],[6,-2],[7,-2],[7,-1]]) {
     for (let k=0;k<q;k++) [x,y]=[-y,x];
@@ -174,7 +316,7 @@ if (typeof document!=='undefined') (() => {
       if (step===0) sign='<path d="M-10 0H10M2-7L10 0 2 7" stroke="#62412e" stroke-width="3.6" fill="none" transform="rotate('+(t*180)+')"/>';
       else if (step===16) sign='<text y="4" font-size="12">+12</text>';
       else if (R.boost(step)) sign='<path d="'+star+'" transform="scale(.69)" fill="#fff9cb" stroke="#946038" stroke-width="2"/>';
-      else if (R.giftTile(k)) sign='<text y="6" font-size="18" fill="#a45125">?</text>';
+      else if (R.giftTile(k)) sign='<path d="'+star+'" transform="scale(.55)" fill="#fff6cb"/>';
       else if (turn) sign='<path d="M-5-4L0 3 5-4" stroke="#bd8d62" stroke-width="3" fill="none" transform="rotate('+(k*90/13)+')"/>';
       else sign='<circle r="3" fill="#ac7846" opacity=".46"/>';
       art+='<g transform="translate('+x+' '+y+')" stroke-linecap="round"><rect x="-13" y="-13" width="26" height="26" rx="8" fill="'+(R.giftTile(k)?"#ffda76":fills[t<0?0:1+t*2])+'" stroke="#98684a" stroke-width="2.1"/>'+sign+'</g>';
@@ -214,8 +356,48 @@ if (typeof document!=='undefined') (() => {
     $('die').innerHTML=pips[n].map(p=>'<i style="grid-area:'+Math.ceil(p/3)+' / '+(1+(p-1)%3)+'"></i>').join('');
   }
   const online=()=>mode==='live' || mode==='sync' || mode==='lost';
-  const mine=()=>ready && !stopped && !busy && !pending && !invite &&
-    ['live','solo'].includes(mode) && s.w<0 && s.p===side;
+  const available=()=>ready && !stopped && !busy && !pending && !invite &&
+    ['live','solo'].includes(mode) && s.w<0;
+  const mine=()=>available() && !s.pick && s.p===side;
+  const well=id=>'<span class="iconWell" style="--tint:'+tints[id]+'">'+icon(id)+'</span>';
+  const hint=id=>s.v===1?['落在问号格可获得道具','本队下一次受到撞击时反弹来机。','本次任意点数均可起飞。','自选本次点数，6 点也算连掷。','在途飞机多飞两步。'][id]:entries[id][1];
+  const bubbles=R.tiles.map((k,j)=>{
+    const el=document.createElement('div'),[x,y]=ring[k];
+    el.className='bubble';
+    el.style.cssText='left:'+x/4.8+'%;top:'+y/4.8+'%;animation-delay:-'+(j*.47)+'s';
+    el.setAttribute('role','img');
+    $('bubbles').appendChild(el);
+    return el;
+  });
+  function paintItems() {
+    const visible=beforeFlight||s;
+    bubbles.forEach((el,j)=>{
+      const id=R.bubble(visible,R.tiles[j]);
+      const key=visible.v===1?'?':String(id);
+      if (el.dataset.item===key) return;
+      el.dataset.item=key;
+      el.hidden=key==='0';
+      el.style.setProperty('--tint',tints[id]);
+      el.innerHTML=key==='?'?'<b>?</b>':id?icon(id):'';
+      el.setAttribute('aria-label',key==='?'?'随机道具':cards[id]);
+    });
+    const slots=R.bag(s,side);
+    $('slot1').hidden=s.v===1;
+    slots.forEach((id,n)=>{
+      const button=$('slot'+n);
+      const key=id+'-'+s.v;
+      if (button.dataset.item!==key) {
+        button.dataset.item=key;
+        button.style.setProperty('--tint',tints[id]);
+        button.innerHTML=icon(id)+'<span>'+(id?cards[id]:'空格')+'</span>';
+        button.title=hint(id);
+        button.setAttribute('aria-label','第 '+(n+1)+' 格，'+cards[id]+'。'+hint(id));
+        button.classList.toggle('empty',!id);
+      }
+      button.disabled=!!s.pick;
+      button.classList.toggle('ready',!!id && mine() && !s.d && !s.used);
+    });
+  }
   function render() {
     if (stopped) return;
     $('mode').textContent=({solo:'电脑陪练',live:'串门对战',sync:'同步中',lost:'已离线'})[mode];
@@ -229,58 +411,123 @@ if (typeof document!=='undefined') (() => {
     $('prop').hidden=!stage;
     $('prop').setAttribute('aria-pressed',String(cursor));
     dice(s.r||face);
-    const held=s.hand[side];
-    $('item').textContent=(s.used && s.p===side?'已用 · '+cards[s.used]:held?'使用 · '+cards[held]:'? 格拾取道具');
-    $('item').title=tips[held];
-    $('item').disabled=!mine() || !!s.d || !!s.used || !held;
+    paintItems();
     const options=R.choices(s);
     s.b.forEach((v,i)=>{
       const b=$('jet'+i), free=mine() && options.includes(i);
       b.disabled=!free;
       b.classList.toggle('free',free);
+      b.classList.toggle('protected',!!s.guard[i]);
+      b.classList.toggle('aim',R.locked(s) && s.target===i);
       const stack=s.b.map((_,j)=>j).filter(j=>v>=0 && v<58 && s.b[j]===v && R.team(i)===R.team(j));
       const offset=stack.length<2?0:(stack.indexOf(i)-(stack.length-1)/2)*Math.min(13,28/(stack.length-1));
       position(i,v,offset);
       b.style.zIndex=free?4:1;
     });
     const disconnected=mode==='lost'||mode==='sync', over=s.w>=0;
-    $('turn').textContent=disconnected?'等待同步':over?(s.w===side?'你赢啦！':'对方率先到达'):
+    $('turn').textContent=disconnected?'等待同步':s.pick?(s.l===side?'背包已满':'对方整理背包'):over?(s.w===side?'你赢啦！':'对方率先到达'):
       s.p===side?(s.d?'选一架飞机':'轮到你啦'):(online()?'对方回合':'电脑回合');
-    $('notice').textContent=disconnected?'已保留当前棋局':pending?'等待房主确认…':note||
+    $('notice').textContent=disconnected?'已保留当前棋局':pending?'等待房主确认…':s.pick?'新道具 · '+cards[s.pick]:note||
       (s.d?'掷出 '+s.d+' 点，点击亮起的飞机':'5 或 6 起飞，6 可连掷');
     const actBtn=$('act');
-    actBtn.textContent=over?'再来一局':busy?'飞行中…':s.p!==side?'等待行动':s.d?'飞 '+(R.best(s)%4+1)+' 号机':'掷骰子';
+    actBtn.textContent=over?'再来一局':busy?'飞行中…':s.pick?'等待选择':s.p!==side?'等待行动':s.d?'飞 '+(R.best(s)%4+1)+' 号机':'掷骰子';
     actBtn.disabled=over ? (busy || disconnected || !!(s.votes & (1<<side))) : !mine();
     if (over && actBtn.disabled && s.votes) actBtn.textContent='等对方同意';
     $('connect').textContent=invite==='sent'?'取消邀请':invite==='got'?'查看邀请':online()?'对局选项':room?'邀请串门好友':'如何联机';
     const a=online()?2:0;
     $('stats').textContent=(online()?'串门':'练习')+'  '+totals[a]+' 胜 · '+totals[a+1]+' 负';
+    if (s.pick && s.l===side && available() && !folded &&
+        ($('sheet').hidden || !$('sheet').querySelector('article').classList.contains('swap'))) pickDialog();
     planBot();
+    if (!busy && queuedMove) {
+      const move=queuedMove;
+      queuedMove=null;
+      // 同一序号只执行一次。结束动画、收起为便签时都要重新校验局号与回合。
+      if (mode==='live' && !side && move.g===s.g && move.n===s.n) queueMicrotask(()=>receive(move));
+    }
   }
-  function dialog(title,info,actions) {
+  function dialog(title,info,actions,kind='') {
+    $('sheet').querySelector('article').className=kind;
     $('title').textContent=title;
     $('info').textContent=info;
     $('sheet').hidden=false;
     $('options').replaceChildren();
-    for (const [name,fn] of actions) {
+    for (const [name,fn,jet] of actions) {
       const btn=document.createElement('button');
       btn.textContent=name;
+      if (jet!==undefined) {
+        btn.dataset.jet=jet;
+        btn.style.setProperty('--tint',R.team(jet)?'#c7eddd':'#ffded0');
+      }
       btn.onclick=()=>{$('sheet').hidden=true; if(fn) fn();};
       $('options').appendChild(btn);
     }
-    $('options').firstChild.focus();
+    if (!folded) $('options').firstChild.focus();
   }
-  $('rules').onclick=()=>dialog('云岛飞行指南',
-    '① 5 或 6 起飞，6 可连掷。连续第三个 6 会让本队全部飞机返航，包括已抵达的飞机。\n② 顺时针走。同色星格跳 4 格，同色 +12 格跨海飞行。跳到 +12 可连飞。\n③ 落在对方单机格可撞回对方。同队叠机形成路障，越过时折返，正好撞上则双方同归。\n④ 绕一圈后进入本色跑道，终点多走的步数退回。四架先到中央星星即胜。\n⑤ 掷骰前使用道具。背包空时，最终落在问号格获得一件随机道具。\n\n书香  ·  奶油云岛飞行棋', [['知道了']]);
-  $('item').onclick=()=>{
-    const id=s.hand[side];
-    if (!mine() || !id || s.d || s.used) return;
-    if (id===3) return dialog('如意骰','选一个点数作为本次掷骰结果。连续 6 点仍会触发返航。',[
-      ['取消'],...[1,2,3,4,5,6].map(n=>[String(n),()=>act(-2-n)])]);
-    const can=R.apply(s,side,-2,1);
-    dialog(cards[id],tips[id]+(can?'。使用后本次不能再用其他道具。':'。当前不满足使用条件，道具将保留。'),
-      can?[['留着',null],['使用',()=>act(-2)]]:[['知道了']]);
+  $('rules').onclick=()=>{
+    if (!$('sheet').hidden) return;
+    const gifts=s.v===1?'对方使用旧版，本局沿用单格背包，空包停在问号格才抽道具。':
+      '停在气泡格，拿到图标所示道具。背包有两格，装满后可替换任一格或放弃新道具。';
+    dialog('云岛飞行指南',
+      '① 5 或 6 起飞，6 可连掷。连续第三个 6 会让本队全部飞机返航，包括已抵达的飞机。\n② 顺时针走。同色星格跳 4 格，+12 格跨海飞行。跳到 +12 可连飞。\n③ 落在对方单机格可撞回对方。途经对方叠机折返，正好撞上则双方同归。\n④ 绕一圈后进入本色跑道。超过终点就折返。四架先到中央星星即胜。\n⑤ '+gifts+'每次掷骰前可以用一件。',[['知道了']]);
   };
+  function catalog(){
+    if (!$('sheet').hidden) return;
+    const ids=s.v===1?[1,2,3,4]:[1,2,3,4,5,6,7,8,9];
+    dialog('道具图鉴','',[['知道了']],'catalog');
+    $('info').innerHTML='<div class="intro">'+(s.v===1?'同桌使用旧版，本局启用 4 件道具与单格背包。':
+      '停在气泡格即可拾取　·　背包两格　·　每次掷骰前最多使用一件')+'</div><div class="entries">'+
+      ids.map(id=>'<div class="entry"><b>'+well(id)+cards[id]+'</b>'+hint(id)+'</div>').join('')+'</div>';
+  }
+  $('guide').onclick=catalog;
+  function detail(id,extra){
+    $('info').innerHTML='<div class="detail">'+well(id)+'<span>'+hint(id)+'</span></div>'+
+      (extra?'<div class="remark">'+extra+'</div>':'');
+  }
+  function itemDialog(slot) {
+    if (!$('sheet').hidden) return;
+    const id=R.bag(s,side)[slot];
+    if (!id) return catalog();
+    const can=mine() && !s.d && !s.used;
+    const targets=R.targets(s,side,id);
+    const actions=[['取消']];
+    let extra=s.v===1?'':entries[id][2];
+    if (!can) {
+      extra+=' '+(s.used && s.p===side?'本次已用过道具。':'请在自己的回合、掷骰前使用。');
+    } else if (id===3) {
+      for(let n=1;n<=6;n++) actions.push([String(n),()=>act(-2-n,slot)]);
+    } else if (s.v===1) {
+      if (R.apply(s,side,-2,1)) actions.push(['使用',()=>act(-2)]);
+      else extra='当前不能使用，仍为你保留。';
+    } else if (!targets.length) {
+      extra+=' 现在没有合适的飞机，道具会保留。';
+    } else {
+      extra+=' 点击下方机号使用。';
+      for (const i of targets) {
+        const v=s.b[i];
+        const place=id===8?(s.guard[i]?'有护盾':'退 '+(v-R.retreat(s,i))+' 格'):
+          v<0?'停机坪':v>=52?'差 '+(58-v)+' 格':'航程 '+v;
+        actions.push([(i%4+1)+' 号机\n'+place,()=>act(-2,slot,i),i]);
+      }
+    }
+    if (actions.length===1) actions[0][0]='知道了';
+    dialog(cards[id]+(targets.length && can?id===8?' · 选对方飞机':' · 选我方飞机':''),'',actions,'use');
+    detail(id,extra);
+  }
+  $('slot0').onclick=()=>itemDialog(0);
+  $('slot1').onclick=()=>itemDialog(1);
+  function pickDialog(){
+    const id=s.pick;
+    dialog('背包已满 · 新拾取「'+cards[id]+'」','',[
+      ['替换第一格',()=>act(-9,0)],['替换第二格',()=>act(-9,1)],['放弃新道具',()=>act(-9,2)]
+    ],'swap');
+    detail(id,'点击一件原道具将它换掉，或保留两件原道具。');
+    R.bag(s,side).forEach((held,j)=>{
+      const el=$('options').children[j];
+      el.className='slotChoice';
+      el.innerHTML='<b>'+well(held)+'替换第 '+(j+1)+' 格 · '+cards[held]+'</b><small>'+hint(held)+'</small>';
+    });
+  }
   function jelly(node,scale=1) {
     if (reduced || !node?.animate) return;
     node.animate([
@@ -312,10 +559,10 @@ if (typeof document!=='undefined') (() => {
     }
   }
   function save() {
-    if (sdk) optional(()=>sdk.storage.set('flight',{totals:totals.slice(),cursor}));
+    if (sdk) optional(()=>sdk.storage.set('flight',{totals:totals.slice(),cursor,audio:sounds.settings()}));
   }
   function cheer(kind,peer=false) {
-    if (!stage || stopped) return;
+    if (!stage || stopped || folded) return;
     optional(()=>peer?sdk.visit.playPeerMotion(kind,{progress:.55}):sdk.pet.playMotion(kind,{progress:.55}));
     if (kind==='celebrate' || kind==='catch') optional(()=>sdk.overlay.spawnVfx({
       kind:kind==='celebrate'?'star':'heart', x:.55,y:.24,color:'#ffb544'
@@ -324,11 +571,27 @@ if (typeof document!=='undefined') (() => {
   function cancelEffects() {
     effectId++; clearTimeout(effectTimer); clearTimeout(botTimer);
     $('die').classList.remove('rolling');
-    busy=false;
+    busy=false;beforeFlight=null;
+  }
+  function collect(i,v,item) {
+    if (!item || folded || stopped) return;
+    sounds.pop();
+    if (reduced) return;
+    const [x,y]=point(i,v);
+    const ring=document.createElement('i');
+    ring.className='ripple';
+    ring.style.left=x/4.8+'%';ring.style.top=y/4.8+'%';
+    $('map').appendChild(ring);
+    const anim=ring.animate([{opacity:1,transform:'scale(.67)'},{opacity:0,transform:'scale(2.15)'}],
+      {duration:360,easing:'ease-out'});
+    anim.oncancel=anim.onfinish=()=>ring.remove();
+    if (R.team(i)===side) jelly($('bag'),.6);
   }
   function install(next, animate=true) {
     const old=s;
     cancelEffects();
+    if ($('sheet').querySelector('article').matches('.use,.swap') &&
+        (old.n!==next.n || old.g!==next.g)) $('sheet').hidden=true;
     pending=false; s=next; note='';
     if (s.w>=0 && old.w<0 && s.g===old.g) {
       totals[(online()?2:0)+(s.w===side?0:1)]++;
@@ -337,21 +600,26 @@ if (typeof document!=='undefined') (() => {
     if (s.votes) note=s.votes&(1<<side)?'已请求重开，等待对方同意':'对方请求重开，请在对局选项确认';
     else if (s.w>=0) note=labels[s.w]+'队全员抵达星星岛';
     else if (s.fx===3) note='连续三个 6！'+labels[s.l]+'全队返航';
-    else if (s.a===-2) note=labels[s.l]+'使用了'+cards[s.used];
+    else if (s.a===-9) note=labels[s.l]+(s.gift?'收下了'+cards[s.gift]:'放弃了新道具');
+    else if (s.a===-2) note=s.used===8?(s.target%4+1)+' 号机'+(s.fx===1?'的护盾挡住了风':'被吹退 '+(old.b[s.target]-s.b[s.target])+' 格'):
+      labels[s.l]+(s.target<0?'':(s.target%4+1)+' 号')+'使用了'+cards[s.used];
     else if (s.r && s.a<0 && !s.d) note=labels[s.l]+'掷出 '+s.r+' 点，未能起飞';
     else if (s.a>=0) note=labels[s.l]+(s.a%4+1)+' 号飞了 '+s.r+' 点'+(s.r===6?'，再掷一次':'');
-    if (!animate || next.g!==old.g || next.n!==old.n+1 || next.votes) return render();
+    if (folded || !animate || next.g!==old.g || next.n!==old.n+1 || next.votes || s.a===-9) return render();
     const id=effectId;
     const peer=online() && s.l!==side;
     busy=true;
     function finish() {
       if (id!==effectId) return;
-      busy=false; $('die').classList.remove('rolling');
+      busy=false; beforeFlight=null; $('die').classList.remove('rolling');
+      if (s.a>=0 && s.gift) collect(s.a,s.impact,s.gift);
       if (s.w>=0) cheer('celebrate',peer);
       render();
     }
     if (s.a===-2) {
-      render(); jelly($('item')); effectTimer=setTimeout(finish,280);
+      render(); jelly($('bag'),.65);
+      if (s.target>=0) jelly($('jet'+s.target).querySelector('svg'));
+      effectTimer=setTimeout(finish,reduced?30:310);
     } else if (s.a<0) {
       cheer('pounce',peer);
       render();
@@ -361,11 +629,14 @@ if (typeof document!=='undefined') (() => {
     } else {
       const i=s.a, from=old.b[i], path=R.route(from,s.r+(old.used===4?2:0),old,i);
       const impacted=R.victims(old,i,s.impact);
+      beforeFlight=old;
       if (s.w<0) {
         const hits=R.victims(old,i,s.b[i]);
         const reason=hits.length?'送回对方 '+hits.length+' 架':s.b[i]===58?'抵达星星岛':from===-1?'顺利起飞':
           path.length>s.r?'顺风跳跃 +'+(path.at(-1)-path.at(-2)):from+s.r>58?'越过终点，往返滑行':'前进 '+s.r+' 格';
-        note=s.fx===1?'泡泡盾挡下了撞击':s.fx===2?'撞到叠机，双方返航':s.gift?'抽到 '+cards[s.gift]+'！':labels[s.l]+(i%4+1)+' 号 · '+(old.used===4?'顺风加速':reason)+(s.r===6?'，再掷一次':'');
+        const extra=s.p===s.l && !s.fx && old.used===9 && s.r!==6?' · 接力再掷':s.r===6?' · 再掷':'';
+        note=(s.fx===1?'泡泡盾挡下了撞击':s.fx===2?'撞到叠机，双方返航':s.gift?'拾取 '+cards[s.gift]:
+          labels[s.l]+(i%4+1)+' 号 · '+(old.used===4?'顺风加速':reason))+extra;
       }
       render();
       if (reduced) return finish();
@@ -382,7 +653,6 @@ if (typeof document!=='undefined') (() => {
           finish();
           jelly(jet.querySelector('svg'));
           if (banner) burst(i,s.impact,banner,s.gift?'#ffe192':colors[s.l]);
-          if (s.gift && s.l===side) jelly($('item'));
           if (hit && s.fx!==1) for (const k of R.victims(old,i,s.impact)) jelly($('jet'+k).querySelector('svg'));
           return;
         }
@@ -406,40 +676,30 @@ if (typeof document!=='undefined') (() => {
   }
   function planBot() {
     clearTimeout(botTimer);
-    if (mode==='solo' && s.p===1 && s.w<0 && !busy && !invite && !stopped)
+    if (mode==='solo' && R.actor(s)===1 && s.w<0 && !busy && !invite && !stopped && !folded)
       botTimer=setTimeout(()=>{
-        let choice=s.d?R.best(s):-1;
-        if (!s.d && s.hand[1] && !s.used) {
-          const pick=s.hand[1]===3?(s.six===2?-7:-8):-2;
-          if (R.apply(s,1,pick,1)) choice=pick;
-        }
-        hostMove(1,choice);
+        hostMove(1,...R.bot(s));
       },reduced?330:740);
   }
-  function roll() {
-    // Rejection sampling keeps all six faces equally likely.
-    let value;
-    do {value=crypto.getRandomValues(new Uint8Array(1))[0];} while (value>=252);
-    return value%6+1;
-  }
-  function hostMove(p,i) {
+  function hostMove(p,i,slot=0,target=-1) {
     if (stopped || busy || !['live','solo'].includes(mode) || (online() && side!==0)) return;
-    const next=R.apply(s,p,i,i===-1?roll():0,randomCard());
+    const next=R.apply(s,p,i,i===-1?rollFor(6)+1:0,randomCard(s.v),slot,target);
     if (!next) return;
     install(next);
     if (online()) publish();
   }
-  function act(i) {
-    if (!mine() || performance.now()-lastAction<220) return;
-    lastAction=performance.now();
-    if (side===0) return hostMove(0,i);
+  function act(i,slot=0,target=-1) {
+    // busy / pending guard the current operation. Once the next state is ready
+    // it must accept input immediately, including when reduced motion is on.
+    if (!available() || folded || R.actor(s)!==side || !!s.pick!==(i===-9)) return;
+    if (side===0) return hostMove(0,i,slot,target);
     pending=true; render();
-    send({t:'act',g:s.g,n:s.n,i});
+    send(s.v===1?{t:'act',g:s.g,n:s.n,i}:{t:'act',g:s.g,n:s.n,i,slot,target});
   }
   $('act').onclick=()=>s.w>=0?requestReset():act(s.d?R.best(s):-1);
   // One authority per room. The guest submits only a numbered plane or a roll request.
   // Every reply contains the full board, so a lost frame never needs to be replayed.
-  const gameNumber=()=>1+Math.floor(Math.random()*2147483646);
+  const hello=()=>send({t:'hello',v:2});
   function send(msg) {
     if (!room || stopped || !online()) return;
     optional(()=>sdk.visit.send(msg)).then(result=>{
@@ -456,13 +716,13 @@ if (typeof document!=='undefined') (() => {
     if (!room || stopped || online()) return;
     cancelEffects(); invite=''; pending=false; $('sheet').hidden=true;
     side=room.role==='guest'?1:0; onlineRoom=room.roomId;
-    mode=side?'sync':'live'; previousGame=0;
-    install(newGame(),false);
+    mode='sync'; previousGame=0;waitingHello=!side;
+    install(R.fresh(0,0,[0,0]),false);
     lastSync=Date.now();
-    if (side) send({t:'hello'}); else publish();
+    if (side) hello();
   }
   function solo(msg='') {
-    cancelEffects(); mode='solo'; side=0; pending=false; invite=''; onlineRoom='';
+    cancelEffects(); mode='solo'; side=0; pending=false; invite=''; onlineRoom='';waitingHello=false;
     $('sheet').hidden=true;
     s=newGame(); note=msg;
     render();
@@ -473,7 +733,7 @@ if (typeof document!=='undefined') (() => {
     if (votes===3) {
       const old=s.g;
       previousGame=old;
-      install(newGame(1-s.l),false);
+      install(newGame(1-s.l,s.v),false);
     } else install({...s,votes,n:s.n+1},false);
     publish();
     if (p!==side && votes!==3) resetOffer();
@@ -494,19 +754,32 @@ if (typeof document!=='undefined') (() => {
   function receive(m) {
     if (!m || typeof m!=='object' || !room || !online() || stopped || mode==='lost') return;
     if (!side) {
-      if (m.t==='hello') return publish();
+      if (m.t==='hello') {
+        if (waitingHello) {
+          waitingHello=false; mode='live';
+          install(newGame(0,m.v===2?2:1),false);
+        }
+        return publish();
+      }
+      if (waitingHello) return;
       if (m.g!==s.g) return;
       if (m.t==='keep' && s.votes===1) {
         install({...s,votes:0,n:s.n+1},false);publish();
       } else if (m.t==='again') resetVote(1);
       else if (m.t==='act') {
-        if (m.n!==s.n || s.p!==1 || busy || !Number.isInteger(m.i) ||
-            !R.apply(s,1,m.i,1)) return publish();
-        hostMove(1,m.i);
+        if (m.n!==s.n || R.actor(s)!==1 || !Number.isInteger(m.i) ||
+            !R.apply(s,1,m.i,1,1,m.slot,m.target)) return publish();
+        if (busy) {
+          // 访客的减弱动态效果可能让它先进入下一步。只缓冲一条已验证的动作。
+          if (!queuedMove) queuedMove={t:'act',g:m.g,n:m.n,i:m.i,slot:m.slot,target:m.target};
+          return;
+        }
+        hostMove(1,m.i,m.slot,m.target);
       }
       return;
     }
-    if (m.t!=='state' || !R.valid(m) || m.g===previousGame) return;
+    const next=R.readState(m);
+    if (!next || m.g===previousGame) return;
     const changed=m.g!==s.g;
     if (changed && mode!=='sync' && !s.votes && m.n!==0) return;
     if (!changed && m.n<s.n) return;
@@ -519,8 +792,6 @@ if (typeof document!=='undefined') (() => {
     }
     if (changed) {previousGame=s.g;$('sheet').hidden=true;}
     const offer=m.votes===1 && s.votes!==1;
-    const next=R.fresh();
-    for (const key of Object.keys(next)) next[key]=m[key];
     install(next,!changed && s.votes===m.votes);
     if (offer) resetOffer();
   }
@@ -536,8 +807,8 @@ if (typeof document!=='undefined') (() => {
       solo('串门房间已变更');
     }
     if (mode==='lost') {
-      mode=side?'sync':'live'; lastSync=Date.now();
-      if (side) send({t:'hello'}); else publish();
+      mode=side||waitingHello?'sync':'live'; lastSync=Date.now();
+      if (side) hello(); else publish();
     } else if (room.autoJoined && !online()) begin();
     render();
   }
@@ -597,14 +868,14 @@ if (typeof document!=='undefined') (() => {
     retryTimer=setInterval(()=>{
       if (stopped || !side || !room || !online()) return;
       if (Date.now()-lastSync>7500 && mode==='live') {mode='sync';pending=false;render();}
-      send({t:'hello'});
+      hello();
     },2100);
   }
 
   // The prop is projected by KuroCat. It never changes the operating system pointer.
   async function updateProp() {
     if (!stage || stopped) return;
-    if (!cursor) return optional(()=>sdk.overlay.clearCursorProp());
+    if (!cursor || folded) return optional(()=>sdk.overlay.clearCursorProp());
     const icon='<svg xmlns="'+$('board').namespaceURI+'" viewBox="0 0 64 64"><path stroke="#684331" stroke-width="3" stroke-linejoin="round" fill="#ff9977" d="M4 23L59 5 42 55 27 35 18 45 20 31Z"/><path fill="#fff5d6" stroke="#684331" stroke-width="2" d="M4 23L59 5 20 31Z M18 45L27 35 59 5 20 31Z"/></svg>';
     const ok=await optional(()=>sdk.overlay.setCursorProp({style:'custom',physics:'fixed',size:.72,
       color:'#ff9977',rod:false,imageDataUrl:'data:image/svg+xml;base64,'+btoa(icon)}));
@@ -613,7 +884,7 @@ if (typeof document!=='undefined') (() => {
   $('prop').onclick=async()=>{cursor=!cursor;render();await updateProp();save();};
   function release(reason) {
     if (stopped) return;
-    stopped=true;cancelEffects();clearInterval(retryTimer);
+    stopped=true;queuedMove=null;desk.close();sounds.dispose();cancelEffects();clearInterval(retryTimer);
     document.getAnimations().forEach(a=>a.cancel()); document.body.hidden=true;
     for (const off of exits.splice(0)) optional(off);
     if (online() && room) optional(()=>sdk.visit.exit('end'));
@@ -627,32 +898,19 @@ if (typeof document!=='undefined') (() => {
     }
     stage=false;
   }
-  function resize() {
-    document.documentElement.style.setProperty('--zoom',Math.min(innerWidth/688,innerHeight/536,1));
-  }
-  async function attachStage() {
+  async function attachStage(layout) {
     const acquired=await optional(()=>sdk.stage.acquire({restoreOnRelease:true,hidePeripherals:false}));
-    if (!acquired?.ok) return;
-    if (stopped) return optional(()=>sdk.stage.release());
-    stage=true;
+    if (stopped) return acquired?.ok && optional(()=>sdk.stage.release());
+    stage=!!acquired?.ok;
     const area=await optional(()=>sdk.stage.getScreenState());
     if (stopped) return;
-    if (area) {
-      const {monitorLeft:L,monitorTop:T,monitorRight:B,monitorBottom:D,winX,winY,winW,winH}=area;
-      const scale=Math.min(1,(B-L)/688,(D-T)/536);
-      const width=Math.floor(688*scale), height=Math.floor(536*scale);
-      const x=Math.round(Math.min(B-width,Math.max(L,winX-L>B-winX-winW?winX-width-6:winX+winW+6)));
-      const y=Math.round(Math.max(T,Math.min(D-height,winY+winH-height)));
-      await optional(()=>sdk.stage.setOverlayBounds({x,y,width,height}));
-    }
-    if (stopped) return;
+    desk.attach(area,layout);
     await optional(()=>sdk.stage.setClickThrough(false));
     await updateProp();
     render();
   }
   async function boot() {
-    drawBoard();resize();render();
-    window.addEventListener('resize',resize);
+    drawBoard();render();
     if (!sdk) return;
     const init=await optional(()=>sdk.ready());
     if (!init) {ready=true;note='宿主未就绪，可本地练习';return render();}
@@ -661,7 +919,9 @@ if (typeof document!=='undefined') (() => {
     watch(sdk.pet,'interact',()=>cheer('catch'));
     window.addEventListener('pagehide',()=>release('close'),{once:true});
     bindVisit();
-    const pref=await optional(()=>sdk.storage.get('flight'));
+    const [pref,local]=await Promise.all(['flight','desk'].map(key=>optional(()=>sdk.storage.get(key))));
+    desk.restore(local);
+    sounds.restore(pref?.audio);
     if (pref && Array.isArray(pref.totals) && pref.totals.length===4 && pref.totals.every(n=>Number.isSafeInteger(n) && n>=0)) {
       totals=pref.totals; cursor=pref.cursor===true;
     }
@@ -672,7 +932,7 @@ if (typeof document!=='undefined') (() => {
     else if (init.room?.inviting && !online()) {
       invite='sent'; note='等待对方接受邀请'; render();
     }
-    if (init.mode==='stage-overlay' && !init.loopbackRole) await attachStage();
+    if (init.mode==='stage-overlay' && !init.loopbackRole) await attachStage(local?.board);
   }
   boot();
 })();

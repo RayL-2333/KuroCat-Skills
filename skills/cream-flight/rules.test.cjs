@@ -1,7 +1,8 @@
 // node skills/cream-flight/rules.test.cjs
 const assert = require('node:assert/strict');
 const R=require('./skill.js');
-const start=R.fresh();
+// Keep coverage of the v1.0.0 rules used in a mixed-version room.
+const start=R.fresh(1,0,[1,2],1);
 assert.equal(R.apply(start,1,-1,6),null);
 assert.equal(R.apply(start,0,-1,7),null);
 assert.equal(R.apply(start,0,-1,4).p,1);
@@ -31,7 +32,7 @@ assert.equal(triple.b[0],-1);
 const shield=R.apply(start,0,-2,0);
 assert.equal(shield.shield[0],1);
 assert.equal(R.apply(shield,0,-2,0),null);
-const ticket=R.apply(R.fresh(1,0,[2,2]),0,-2,0);
+const ticket=R.apply(R.fresh(1,0,[2,2],1),0,-2,0);
 assert.equal(land(ticket,1).b[0],0);
 assert.equal(R.apply(R.fresh(1,0,[3,3]),0,-8,0).d,6);
 assert.equal(R.apply(R.fresh(1,0,[3,3]),0,-9,0),null);
@@ -45,13 +46,13 @@ assert.equal(R.valid({...start,w:0}),false);
 assert.equal(R.valid({...start,d:3,r:3}),false);
 let seed=149, max=0, size=0;
 for (let n=0;n<1000;n++) {
-  let s=R.fresh(n+1,n%2);
+  const v=n%5===0?1:2, cap=v===1?4:9;
+  let s=R.fresh(n+1,n%2,[1+n%cap,1+(n+1)%cap],v,R.tiles.map((_,i)=>1+(i+n)%cap));
   while(s.w===-1) {
     seed=seed*16807%2147483647;
-    const tool=s.hand[s.p]===3?(s.six===2?-7:-8):-2;
-    const a=s.d?R.best(s):R.apply(s,s.p,tool,1)?tool:-1;
-    const next=R.apply(s,s.p,a,1+seed%6,1+(seed>>6)%4);
-    assert.ok(R.valid(next));
+    const [a,slot,target]=R.bot(s);
+    const next=R.apply(s,R.actor(s),a,1+seed%6,1+(seed>>6)%cap,slot,target);
+    assert.ok(R.valid(next),JSON.stringify({s,a,slot,target,next}));
     assert.equal(next.n,s.n+1);
     assert.ok(next.n<3000);
     size=Math.max(size,Buffer.byteLength(JSON.stringify({t:'state',...next})));
